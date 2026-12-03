@@ -36,10 +36,15 @@ function validateWith<T>(schema: z.ZodType<T, z.ZodTypeDef, unknown>, input: unk
     if (result.success) {
       return { ok: true, value: result.data };
     }
-    const issues = result.error.issues.map((issue) => ({
-      path: formatPath(issue.path),
-      message: issue.message,
-    }));
+    const issues: ValidationIssue[] = result.error.issues.flatMap((issue) => {
+      if (issue.code === "unrecognized_keys") {
+        return issue.keys.map((key) => ({
+          path: formatPath([...issue.path, key]),
+          message: `Unrecognized key: "${key}"`,
+        }));
+      }
+      return [{ path: formatPath(issue.path), message: issue.message }];
+    });
     return { ok: false, error: { kind: "validation", issues } };
   } catch (cause) {
     // Defensive: validation must never throw (e.g. hostile getters or proxies).

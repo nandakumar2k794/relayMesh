@@ -109,7 +109,7 @@ export const ApplicationEventSchema = z.strictObject({
   eventId: z.string().uuid(),
   recordId: z.string().min(1),
   originNodeId: NodeIdSchema,
-  payload: z.unknown(),
+  payload: JsonValueSchema,
   versionVector: VersionVectorSchema,
 });
 ```

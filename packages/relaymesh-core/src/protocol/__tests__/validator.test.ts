@@ -78,7 +78,13 @@ describe("validateBundle: invalid bundles", () => {
 
   it("rejects an unknown field and names it", () => {
     const issues = issuesOf(dataBundle({ extra: 1 }));
-    expect(issues.some((i) => i.message.includes("extra"))).toBe(true);
+    expect(issues.map((i) => i.path)).toEqual(["extra"]);
+    expect(issues[0]?.message).toContain("extra");
+  });
+
+  it("reports one issue per unknown field, each with its own path", () => {
+    const issues = issuesOf(dataBundle({ extra: 1, other: 2 }));
+    expect(issues.map((i) => i.path).sort()).toEqual(["extra", "other"]);
   });
 
   it.each([

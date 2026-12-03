@@ -156,11 +156,11 @@ All paths are relative to `packages/relaymesh-core/` unless stated otherwise. Pr
     - `numRuns: 100`
     - **Validates: Requirements 1.19, 1.20**
 
-- [~] 3. Checkpoint - Protocol module
+- [x] 3. Checkpoint - Protocol module
   - Ensure all tests pass, ask the user if questions arise.
 
-- [ ] 4. Identity module
-  - [~] 4.1 Implement identity generation and signing
+- [x] 4. Identity module
+  - [x] 4.1 Implement identity generation and signing
     - Create `src/identity/identity.ts` with `NodeIdentity` and `generateIdentity()`
     - Await libsodium `ready` before every cryptographic operation
     - Generate a random 32-byte seed, build the keypair with `crypto_sign_seed_keypair`, derive `nodeId` as lowercase hex of the public key
@@ -168,7 +168,7 @@ All paths are relative to `packages/relaymesh-core/` unless stated otherwise. Pr
     - Implement `sign(bytes)` with `crypto_sign_detached` and `toJSON()` returning only `nodeId` and base64 `publicKey`
     - _Requirements: 3.1, 3.2, 3.3, 3.4, 3.5, 3.6, 3.7_
 
-  - [~] 4.2 Implement Key_File save and load
+  - [x] 4.2 Implement Key_File save and load
     - Create `src/identity/key-file.ts` with `saveIdentity(identity, path, { overwrite? })` and `loadIdentity(path)` and `IdentityError` kinds `not_found`, `invalid_key_file`, `key_mismatch`, plus `already_exists` on save
     - File format `{ nodeId, publicKey (base64), seed (base64) }`, mode `0o600` where supported, atomic write via temp file and rename
     - Refuse to overwrite an existing file unless `overwrite: true`
@@ -176,7 +176,7 @@ All paths are relative to `packages/relaymesh-core/` unless stated otherwise. Pr
     - Wrap other file-system errors with path and cause, never including key material
     - _Requirements: 4.1, 4.2, 4.3, 4.4, 4.5, 4.8, 4.9, 4.10_
 
-  - [ ]* 4.3 Write unit tests for identity and Key_File
+  - [x]* 4.3 Write unit tests for identity and Key_File
     - File: `src/identity/__tests__/identity.test.ts`
     - Saved file contains a 32-byte seed and no 64-byte secret key
     - Missing file returns `not_found` and creates nothing
@@ -191,19 +191,19 @@ All paths are relative to `packages/relaymesh-core/` unless stated otherwise. Pr
     - `numRuns: 100`
     - **Validates: Requirements 3.2, 3.4**
 
-  - [ ]* 4.5 Write property test for private key non-disclosure
+  - [x]* 4.5 Write property test for private key non-disclosure
     - File: `src/identity/__tests__/p15-private-key-hidden.property.test.ts`
     - **Property 15: Private key never serializes**
     - `numRuns: 100`
     - **Validates: Requirements 3.5, 3.6**
 
-  - [ ]* 4.6 Write property test for sign/verify
+  - [x]* 4.6 Write property test for sign/verify
     - File: `src/identity/__tests__/p16-sign-verify.property.test.ts`
     - **Property 16: Sign/verify round trip**
     - `numRuns: 100`
     - **Validates: Requirements 3.7**
 
-  - [ ]* 4.7 Write property test for Key_File round trip
+  - [x]* 4.7 Write property test for Key_File round trip
     - File: `src/identity/__tests__/p17-keyfile-roundtrip.property.test.ts`
     - **Property 17: Key file save/load round trip**
     - `numRuns: 25`, fresh temporary path per run
@@ -276,6 +276,7 @@ All paths are relative to `packages/relaymesh-core/` unless stated otherwise. Pr
     - Empty patch is a successful no-op
     - Duplicate enqueue returns success with `duplicate: true`
     - Invalid Bundle returns a `validation` error and writes nothing
+    - Example-based rollback test: a transaction whose second statement violates a foreign key leaves none of the first statement's rows (use a real FK violation through the better-sqlite3 handle; no fault-injection code in production modules)
     - _Requirements: 6.3, 6.19, 6.20, 6.21, 6.22, 6.23, 6.26, 7.5_
 
   - [ ]* 6.8 Write property test for newer-version refusal

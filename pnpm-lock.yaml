@@ -232,8 +232,8 @@ importers:
         specifier: ^13.2.0
         version: 13.2.0
       libsodium-wrappers:
-        specifier: ^0.7.15
-        version: 0.7.16
+        specifier: 0.7.15
+        version: 0.7.15
       zod:
         specifier: ^3.24.0
         version: 3.25.76
@@ -997,8 +997,8 @@ packages:
     engines: {node: '>=6'}
     hasBin: true
 
-  libsodium-wrappers@0.7.16:
-    resolution: {integrity: sha512-Gtr/WBx4dKjvRL1pvfwZqu7gO6AfrQ0u9vFL+kXihtHf6NfkROR8pjYWn98MFDI3jN19Ii1ZUfPR9afGiPyfHg==}
+  libsodium-wrappers@0.7.15:
+    resolution: {integrity: sha512-E4anqJQwcfiC6+Yrl01C1m8p99wEhLmJSs0VQqST66SbQXXBoaJY0pF4BNjRYa/sOQAxx6lXAaAFIlx+15tXJQ==}
 
   libsodium@0.7.16:
     resolution: {integrity: sha512-3HrzSPuzm6Yt9aTYCDxYEG8x8/6C0+ag655Y7rhhWZM9PT4NpdnbqlzXhGZlDnkgR6MeSTnOt/VIyHLs9aSf+Q==}
@@ -1852,7 +1852,7 @@ snapshots:
 
   json5@2.2.3: {}
 
-  libsodium-wrappers@0.7.16:
+  libsodium-wrappers@0.7.15:
     dependencies:
       libsodium: 0.7.16
 
