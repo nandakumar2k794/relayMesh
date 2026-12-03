@@ -94,4 +94,14 @@ describe("loadIdentity errors", () => {
     const result = await loadIdentity(keyPath);
     expect(result).toEqual({ ok: false, error: { kind: "key_mismatch", path: keyPath } });
   });
+
+  it("returns key_mismatch when the stored nodeId differs from the one derived from the key", async () => {
+    const id = await generateIdentity();
+    const srcPath = join(dir, "src.json");
+    await saveIdentity(id, srcPath);
+    const file = JSON.parse(await readFile(srcPath, "utf8")) as Record<string, string>;
+    await writeKeyFile({ ...file, nodeId: "0".repeat(64) });
+    const result = await loadIdentity(keyPath);
+    expect(result).toEqual({ ok: false, error: { kind: "key_mismatch", path: keyPath } });
+  });
 });

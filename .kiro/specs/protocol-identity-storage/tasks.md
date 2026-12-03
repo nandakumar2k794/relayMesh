@@ -227,11 +227,11 @@ All paths are relative to `packages/relaymesh-core/` unless stated otherwise. Pr
     - Add `tsx` as a dev dependency of `@relaymesh/core`; do not commit the key file (`keys/` and `*.key.json` are already gitignored)
     - _Requirements: 3.1, 4.1, 4.5, 4.6_
 
-- [~] 5. Checkpoint - Identity module
+- [x] 5. Checkpoint - Identity module
   - Ensure all tests pass, ask the user if questions arise.
 
-- [ ] 6. Storage module
-  - [~] 6.1 Implement storage errors, row types, migrations, and database opening
+- [x] 6. Storage module
+  - [x] 6.1 Implement storage errors, row types, migrations, and database opening
     - Create `src/storage/errors.ts` with `StorageError` kinds `validation`, `duplicate`, `constraint`, `io`, `migration`, `version_too_new`, `node_id_mismatch`, `StorageResult<T>`, and a mapper from `better-sqlite3` errors (including `SQLITE_CONSTRAINT_FOREIGNKEY`) to these kinds so raw driver errors never escape
     - Create `src/storage/types.ts` with `OutgoingState`, `OutgoingQueueRow`, `OutgoingStatePatch`, `IncomingQueueRow`, and the `Storage` interface, reusing protocol types
     - Create `src/storage/migrations.ts` with ordered `MIGRATIONS` containing version 1, which creates all nine Entity_Tables plus the `migrations` table with the foreign keys and unique constraints from the design (migration 1 does not insert the local node)
@@ -239,7 +239,7 @@ All paths are relative to `packages/relaymesh-core/` unless stated otherwise. Pr
     - Return `io` errors with the path and cause when the file cannot be opened
     - _Requirements: 5.1, 5.2, 5.3, 5.4, 5.5, 5.6, 5.7, 5.8, 5.9, 5.10, 5.11, 5.12, 7.4, 7.5, 8.2, 8.3_
 
-  - [~] 6.2 Implement bundle and queue operations
+  - [x] 6.2 Implement bundle and queue operations
     - Create `src/storage/bundle-ops.ts` exporting a factory taking the database handle
     - `storeBundle`, `getBundle`: validate with `validateBundle` before any SQL; `INSERT OR IGNORE` into `messages` with `priority`, `priority_rank`, `created_at`, `expires_at`, `hop_limit`, and `bundle_json` (via `printBundle`); duplicate reports `{ duplicate: true }` and leaves the row unchanged
     - `enqueueOutgoing`, `enqueueIncoming`: write the `messages` row and queue row in one transaction; an existing `messageId` returns `{ ok: true, value: { duplicate: true } }` and writes nothing
@@ -249,7 +249,7 @@ All paths are relative to `packages/relaymesh-core/` unless stated otherwise. Pr
     - Use bound parameters for every statement
     - _Requirements: 6.2, 6.3, 6.4, 6.5, 6.6, 6.7, 6.8, 6.9, 6.14, 6.15, 6.16, 6.17, 6.18, 6.19, 6.20, 6.21, 6.22, 6.23, 6.24, 6.25, 6.26, 7.2, 7.3_
 
-  - [~] 6.3 Implement receipt, forwarding, neighbor, event, and sync metadata operations
+  - [x] 6.3 Implement receipt, forwarding, neighbor, event, and sync metadata operations
     - Create `src/storage/record-ops.ts` exporting a factory taking the database handle
     - `appendDeliveryReceipt`, `getDeliveryReceipts`, `appendForwardingHistory`, `getForwardingHistory`: validate first, check the `messageId` exists in `messages` before `INSERT OR IGNORE` and return a `constraint` error otherwise, expose no update or delete path, repeated keys succeed without changing the table, reads ordered by `id`
     - `upsertNeighbor`, `getNeighbor`, `listNeighbors` (ordered by `node_id`)
@@ -258,17 +258,17 @@ All paths are relative to `packages/relaymesh-core/` unless stated otherwise. Pr
     - Validate every record against its Protocol_Schema before SQL and use bound parameters
     - _Requirements: 6.1, 6.2, 6.3, 6.4, 6.10, 6.11, 6.12, 6.13, 6.14, 6.15, 6.27, 6.28, 6.29, 6.30, 6.31, 6.32, 6.33_
 
-  - [~] 6.4 Assemble `openStorage`
+  - [x] 6.4 Assemble `openStorage`
     - Create `src/storage/storage.ts` with `openStorage({ path, localNodeId })` that calls `openDatabase`, composes the bundle-ops and record-ops factories into the `Storage` interface, and implements `close()`
     - Return typed `StorageResult` errors from every failure path with no raw driver errors
     - _Requirements: 5.1, 5.11, 5.12, 7.3, 7.5, 8.1_
 
-  - [ ]* 6.5 Create storage test arbitraries and helpers
+  - [x]* 6.5 Create storage test arbitraries and helpers
     - File: `src/testing/arbitraries-storage.ts`
     - Arbitraries for delivery receipts, forwarding entries, neighbors, application events, outgoing patches, and a helper creating a temporary database path and cleaning it up
     - _Requirements: 10.4, 10.5_
 
-  - [ ]* 6.6 Write unit tests for opening and migrations
+  - [x]* 6.6 Write unit tests for opening and migrations
     - File: `src/storage/__tests__/open-migrations.test.ts`
     - `:memory:` and file-backed open, `foreign_keys` and WAL pragmas, all nine tables present
     - Migrations apply once, roll back on an injected failing migration with an error naming the version, and a newer database version is refused
@@ -276,7 +276,7 @@ All paths are relative to `packages/relaymesh-core/` unless stated otherwise. Pr
     - Unopenable path returns an `io` error with the path
     - _Requirements: 5.2, 5.3, 5.5, 5.6, 5.7, 5.8, 5.9, 5.10, 7.4, 8.2, 8.3, 10.3_
 
-  - [ ]* 6.7 Write unit tests for queue edge cases
+  - [x]* 6.7 Write unit tests for queue edge cases
     - File: `src/storage/__tests__/queue-edge-cases.test.ts`
     - `updateOutgoingState` and `markIncomingDone` on an unknown `messageId` return the `constraint` error
     - Empty patch is a successful no-op
@@ -303,13 +303,13 @@ All paths are relative to `packages/relaymesh-core/` unless stated otherwise. Pr
     - `numRuns: 25`
     - **Validates: Requirements 6.2, 6.3**
 
-  - [ ]* 6.11 Write property test for duplicate bundle storage
+  - [x]* 6.11 Write property test for duplicate bundle storage
     - File: `src/storage/__tests__/p23-duplicate-store.property.test.ts`
     - **Property 23: Duplicate bundle storage is idempotent**
     - `numRuns: 25`
     - **Validates: Requirements 6.6**
 
-  - [ ]* 6.12 Write property test for atomic enqueue
+  - [x]* 6.12 Write property test for atomic enqueue
     - File: `src/storage/__tests__/p24-atomic-enqueue.property.test.ts`
     - **Property 24: Enqueue writes are atomic and consistent**
     - `numRuns: 25`
@@ -321,19 +321,19 @@ All paths are relative to `packages/relaymesh-core/` unless stated otherwise. Pr
     - `numRuns: 25`
     - **Validates: Requirements 6.14**
 
-  - [ ]* 6.14 Write property test for foreign-key enforcement
+  - [x]* 6.14 Write property test for foreign-key enforcement
     - File: `src/storage/__tests__/p26-foreign-keys.property.test.ts`
     - **Property 26: Foreign-key enforcement on dependent tables**
     - `numRuns: 25`
     - **Validates: Requirements 6.15**
 
-  - [ ]* 6.15 Write property test for pending-queue ordering
+  - [x]* 6.15 Write property test for pending-queue ordering
     - File: `src/storage/__tests__/p27-pending-ordering.property.test.ts`
     - **Property 27: Pending-queue ordering**
     - `numRuns: 25`
     - **Validates: Requirements 6.16**
 
-  - [ ]* 6.16 Write property test for durability across reopen
+  - [x]* 6.16 Write property test for durability across reopen
     - File: `src/storage/__tests__/p28-durability.property.test.ts`
     - **Property 28: Durability across close/reopen**
     - `numRuns: 25`, real temporary file path, not `:memory:`
@@ -345,19 +345,19 @@ All paths are relative to `packages/relaymesh-core/` unless stated otherwise. Pr
     - `numRuns: 25`; trigger a real constraint failure mid-transaction (e.g. a foreign-key or unique violation after the first write) and assert rollback; add no fault-injection code to production modules
     - **Validates: Requirements 7.2**
 
-  - [ ]* 6.18 Write property test for node isolation
+  - [x]* 6.18 Write property test for node isolation
     - File: `src/storage/__tests__/p30-node-isolation.property.test.ts`
     - **Property 30: Node database isolation**
     - `numRuns: 25`
     - **Validates: Requirements 8.1**
 
-  - [ ]* 6.19 Write property test for local node consistency
+  - [x]* 6.19 Write property test for local node consistency
     - File: `src/storage/__tests__/p31-local-node.property.test.ts`
     - **Property 31: Local node identity consistency**
     - `numRuns: 25`
     - **Validates: Requirements 8.2, 8.3**
 
-  - [ ]* 6.20 Write property test for duplicate enqueue
+  - [x]* 6.20 Write property test for duplicate enqueue
     - File: `src/storage/__tests__/p34-duplicate-enqueue.property.test.ts`
     - **Property 34: Enqueue of an existing messageId is a no-op duplicate**
     - `numRuns: 25`
@@ -369,7 +369,7 @@ All paths are relative to `packages/relaymesh-core/` unless stated otherwise. Pr
     - `numRuns: 25`
     - **Validates: Requirements 6.22, 6.23**
 
-  - [ ]* 6.22 Write property test for in-flight recovery
+  - [x]* 6.22 Write property test for in-flight recovery
     - File: `src/storage/__tests__/p36-recover-in-flight.property.test.ts`
     - **Property 36: recoverInFlight resets in-flight rows only**
     - `numRuns: 25`
@@ -393,14 +393,14 @@ All paths are relative to `packages/relaymesh-core/` unless stated otherwise. Pr
     - `numRuns: 25`
     - **Validates: Requirements 6.29**
 
-- [ ] 7. Public entry point and boundary checks
-  - [~] 7.1 Wire the public entry point
+- [x] 7. Public entry point and boundary checks
+  - [x] 7.1 Wire the public entry point
     - Update `src/index.ts` to export Protocol_Schemas and types, validators, `printBundle`, `canonicalJson`, `signableBytes`, version vector functions, identity functions and types, and `openStorage` with storage types
     - Replace any placeholder export that conflicts, keeping `src/index.test.ts` passing or updating it to match
     - Confirm the package compiles under the repository strict TypeScript config with no `any`
     - _Requirements: 9.4, 9.5, 1.1, 1.12_
 
-  - [ ]* 7.2 Write unit tests for exports and module boundaries
+  - [x]* 7.2 Write unit tests for exports and module boundaries
     - File: `src/__tests__/public-api.test.ts`
     - Public entry point exposes the schemas, validators, comparator, identity functions, and storage functions
     - Scan `src/` to assert `better-sqlite3` is imported only under `src/storage/` and no file imports `react` or `fastify`

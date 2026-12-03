@@ -7,6 +7,38 @@
     "2.12 Write property test for Bundle JSON round trip": {
       "status": "passed",
       "lastRunTimestamp": 1796311818929
+    },
+    "6.11 Write property test for duplicate bundle storage": {
+      "status": "passed",
+      "lastRunTimestamp": 1796314872727
+    },
+    "6.14 Write property test for foreign-key enforcement": {
+      "status": "passed",
+      "lastRunTimestamp": 1796314886405
+    },
+    "6.19 Write property test for local node consistency": {
+      "status": "passed",
+      "lastRunTimestamp": 1796315097937
+    },
+    "6.15 Write property test for pending-queue ordering": {
+      "status": "passed",
+      "lastRunTimestamp": 1796315099320
+    },
+    "6.18 Write property test for node isolation": {
+      "status": "passed",
+      "lastRunTimestamp": 1796315106704
+    },
+    "6.20 Write property test for duplicate enqueue": {
+      "status": "passed",
+      "lastRunTimestamp": 1796315109660
+    },
+    "6.16 Write property test for durability across reopen": {
+      "status": "passed",
+      "lastRunTimestamp": 1796317376528
+    },
+    "6.22 Write property test for in-flight recovery": {
+      "status": "passed",
+      "lastRunTimestamp": 1796317480644
     }
   },
   "executionHistory": {
@@ -149,6 +181,11 @@
         "executionId": "d93f2e7b-b46c-42c3-918d-8d2cce641cdb",
         "chatSessionId": "sess_8e54c6cd-9e16-40b2-aa94-7ea719282beb",
         "timestamp": 1796310460847
+      },
+      {
+        "executionId": "1b9fc019-8f73-43c6-8b24-cc7e381ae50f",
+        "chatSessionId": "sess_8e54c6cd-9e16-40b2-aa94-7ea719282beb",
+        "timestamp": 1796313815779
       }
     ],
     "6.1 Implement storage errors, row types, migrations, and database opening": [
@@ -156,6 +193,16 @@
         "executionId": "d93f2e7b-b46c-42c3-918d-8d2cce641cdb",
         "chatSessionId": "sess_8e54c6cd-9e16-40b2-aa94-7ea719282beb",
         "timestamp": 1796310460936
+      },
+      {
+        "executionId": "1b9fc019-8f73-43c6-8b24-cc7e381ae50f",
+        "chatSessionId": "sess_8e54c6cd-9e16-40b2-aa94-7ea719282beb",
+        "timestamp": 1796313884476
+      },
+      {
+        "executionId": "1b9fc019-8f73-43c6-8b24-cc7e381ae50f",
+        "chatSessionId": "sess_8e54c6cd-9e16-40b2-aa94-7ea719282beb",
+        "timestamp": 1796314108639
       }
     ],
     "6.2 Implement bundle and queue operations": [
@@ -163,6 +210,16 @@
         "executionId": "d93f2e7b-b46c-42c3-918d-8d2cce641cdb",
         "chatSessionId": "sess_8e54c6cd-9e16-40b2-aa94-7ea719282beb",
         "timestamp": 1796310461085
+      },
+      {
+        "executionId": "1b9fc019-8f73-43c6-8b24-cc7e381ae50f",
+        "chatSessionId": "sess_8e54c6cd-9e16-40b2-aa94-7ea719282beb",
+        "timestamp": 1796314114650
+      },
+      {
+        "executionId": "1b9fc019-8f73-43c6-8b24-cc7e381ae50f",
+        "chatSessionId": "sess_8e54c6cd-9e16-40b2-aa94-7ea719282beb",
+        "timestamp": 1796314540790
       }
     ],
     "6.3 Implement receipt, forwarding, neighbor, event, and sync metadata operations": [
@@ -170,6 +227,16 @@
         "executionId": "d93f2e7b-b46c-42c3-918d-8d2cce641cdb",
         "chatSessionId": "sess_8e54c6cd-9e16-40b2-aa94-7ea719282beb",
         "timestamp": 1796310461147
+      },
+      {
+        "executionId": "1b9fc019-8f73-43c6-8b24-cc7e381ae50f",
+        "chatSessionId": "sess_8e54c6cd-9e16-40b2-aa94-7ea719282beb",
+        "timestamp": 1796314115213
+      },
+      {
+        "executionId": "1b9fc019-8f73-43c6-8b24-cc7e381ae50f",
+        "chatSessionId": "sess_8e54c6cd-9e16-40b2-aa94-7ea719282beb",
+        "timestamp": 1796314541235
       }
     ],
     "6.4 Assemble `openStorage`": [
@@ -177,6 +244,16 @@
         "executionId": "d93f2e7b-b46c-42c3-918d-8d2cce641cdb",
         "chatSessionId": "sess_8e54c6cd-9e16-40b2-aa94-7ea719282beb",
         "timestamp": 1796310461242
+      },
+      {
+        "executionId": "1b9fc019-8f73-43c6-8b24-cc7e381ae50f",
+        "chatSessionId": "sess_8e54c6cd-9e16-40b2-aa94-7ea719282beb",
+        "timestamp": 1796314548882
+      },
+      {
+        "executionId": "1b9fc019-8f73-43c6-8b24-cc7e381ae50f",
+        "chatSessionId": "sess_8e54c6cd-9e16-40b2-aa94-7ea719282beb",
+        "timestamp": 1796314769667
       }
     ],
     "7.1 Wire the public entry point": [
@@ -184,6 +261,16 @@
         "executionId": "d93f2e7b-b46c-42c3-918d-8d2cce641cdb",
         "chatSessionId": "sess_8e54c6cd-9e16-40b2-aa94-7ea719282beb",
         "timestamp": 1796310461323
+      },
+      {
+        "executionId": "1b9fc019-8f73-43c6-8b24-cc7e381ae50f",
+        "chatSessionId": "sess_8e54c6cd-9e16-40b2-aa94-7ea719282beb",
+        "timestamp": 1796317511967
+      },
+      {
+        "executionId": "1b9fc019-8f73-43c6-8b24-cc7e381ae50f",
+        "chatSessionId": "sess_8e54c6cd-9e16-40b2-aa94-7ea719282beb",
+        "timestamp": 1796317590904
       }
     ],
     "8. Final checkpoint - Ensure all tests pass": [
@@ -308,6 +395,16 @@
         "executionId": "fab19aca-88ac-4bc1-a965-37b90c51f287",
         "chatSessionId": "sess_8e54c6cd-9e16-40b2-aa94-7ea719282beb",
         "timestamp": 1796312857116
+      },
+      {
+        "executionId": "1b9fc019-8f73-43c6-8b24-cc7e381ae50f",
+        "chatSessionId": "sess_8e54c6cd-9e16-40b2-aa94-7ea719282beb",
+        "timestamp": 1796313816004
+      },
+      {
+        "executionId": "1b9fc019-8f73-43c6-8b24-cc7e381ae50f",
+        "chatSessionId": "sess_8e54c6cd-9e16-40b2-aa94-7ea719282beb",
+        "timestamp": 1796313884067
       }
     ],
     "4.5 Write property test for private key non-disclosure": [
@@ -356,6 +453,176 @@
         "executionId": "a607540d-f4eb-47f9-a04c-bab4f9ffda9e",
         "chatSessionId": "sess_8e54c6cd-9e16-40b2-aa94-7ea719282beb",
         "timestamp": 1796313559696
+      }
+    ],
+    "6.5 Create storage test arbitraries and helpers": [
+      {
+        "executionId": "1b9fc019-8f73-43c6-8b24-cc7e381ae50f",
+        "chatSessionId": "sess_8e54c6cd-9e16-40b2-aa94-7ea719282beb",
+        "timestamp": 1796314549047
+      },
+      {
+        "executionId": "1b9fc019-8f73-43c6-8b24-cc7e381ae50f",
+        "chatSessionId": "sess_8e54c6cd-9e16-40b2-aa94-7ea719282beb",
+        "timestamp": 1796314769914
+      }
+    ],
+    "6. Storage module": [
+      {
+        "executionId": "1b9fc019-8f73-43c6-8b24-cc7e381ae50f",
+        "chatSessionId": "sess_8e54c6cd-9e16-40b2-aa94-7ea719282beb",
+        "timestamp": 1796314769797
+      }
+    ],
+    "6.6 Write unit tests for opening and migrations": [
+      {
+        "executionId": "1b9fc019-8f73-43c6-8b24-cc7e381ae50f",
+        "chatSessionId": "sess_8e54c6cd-9e16-40b2-aa94-7ea719282beb",
+        "timestamp": 1796314775765
+      },
+      {
+        "executionId": "1b9fc019-8f73-43c6-8b24-cc7e381ae50f",
+        "chatSessionId": "sess_8e54c6cd-9e16-40b2-aa94-7ea719282beb",
+        "timestamp": 1796317501691
+      }
+    ],
+    "6.7 Write unit tests for queue edge cases": [
+      {
+        "executionId": "1b9fc019-8f73-43c6-8b24-cc7e381ae50f",
+        "chatSessionId": "sess_8e54c6cd-9e16-40b2-aa94-7ea719282beb",
+        "timestamp": 1796314776304
+      },
+      {
+        "executionId": "1b9fc019-8f73-43c6-8b24-cc7e381ae50f",
+        "chatSessionId": "sess_8e54c6cd-9e16-40b2-aa94-7ea719282beb",
+        "timestamp": 1796317501814
+      }
+    ],
+    "6.11 Write property test for duplicate bundle storage": [
+      {
+        "executionId": "1b9fc019-8f73-43c6-8b24-cc7e381ae50f",
+        "chatSessionId": "sess_8e54c6cd-9e16-40b2-aa94-7ea719282beb",
+        "timestamp": 1796314777428
+      },
+      {
+        "executionId": "1b9fc019-8f73-43c6-8b24-cc7e381ae50f",
+        "chatSessionId": "sess_8e54c6cd-9e16-40b2-aa94-7ea719282beb",
+        "timestamp": 1796317502236
+      }
+    ],
+    "6.12 Write property test for atomic enqueue": [
+      {
+        "executionId": "1b9fc019-8f73-43c6-8b24-cc7e381ae50f",
+        "chatSessionId": "sess_8e54c6cd-9e16-40b2-aa94-7ea719282beb",
+        "timestamp": 1796314777742
+      },
+      {
+        "executionId": "1b9fc019-8f73-43c6-8b24-cc7e381ae50f",
+        "chatSessionId": "sess_8e54c6cd-9e16-40b2-aa94-7ea719282beb",
+        "timestamp": 1796317502740
+      }
+    ],
+    "6.14 Write property test for foreign-key enforcement": [
+      {
+        "executionId": "1b9fc019-8f73-43c6-8b24-cc7e381ae50f",
+        "chatSessionId": "sess_8e54c6cd-9e16-40b2-aa94-7ea719282beb",
+        "timestamp": 1796314778273
+      },
+      {
+        "executionId": "1b9fc019-8f73-43c6-8b24-cc7e381ae50f",
+        "chatSessionId": "sess_8e54c6cd-9e16-40b2-aa94-7ea719282beb",
+        "timestamp": 1796317503532
+      }
+    ],
+    "6.15 Write property test for pending-queue ordering": [
+      {
+        "executionId": "1b9fc019-8f73-43c6-8b24-cc7e381ae50f",
+        "chatSessionId": "sess_8e54c6cd-9e16-40b2-aa94-7ea719282beb",
+        "timestamp": 1796314920533
+      },
+      {
+        "executionId": "1b9fc019-8f73-43c6-8b24-cc7e381ae50f",
+        "chatSessionId": "sess_8e54c6cd-9e16-40b2-aa94-7ea719282beb",
+        "timestamp": 1796317504427
+      }
+    ],
+    "6.16 Write property test for durability across reopen": [
+      {
+        "executionId": "1b9fc019-8f73-43c6-8b24-cc7e381ae50f",
+        "chatSessionId": "sess_8e54c6cd-9e16-40b2-aa94-7ea719282beb",
+        "timestamp": 1796314920822
+      },
+      {
+        "executionId": "1b9fc019-8f73-43c6-8b24-cc7e381ae50f",
+        "chatSessionId": "sess_8e54c6cd-9e16-40b2-aa94-7ea719282beb",
+        "timestamp": 1796317504928
+      }
+    ],
+    "6.18 Write property test for node isolation": [
+      {
+        "executionId": "1b9fc019-8f73-43c6-8b24-cc7e381ae50f",
+        "chatSessionId": "sess_8e54c6cd-9e16-40b2-aa94-7ea719282beb",
+        "timestamp": 1796314921419
+      },
+      {
+        "executionId": "1b9fc019-8f73-43c6-8b24-cc7e381ae50f",
+        "chatSessionId": "sess_8e54c6cd-9e16-40b2-aa94-7ea719282beb",
+        "timestamp": 1796317505686
+      }
+    ],
+    "6.19 Write property test for local node consistency": [
+      {
+        "executionId": "1b9fc019-8f73-43c6-8b24-cc7e381ae50f",
+        "chatSessionId": "sess_8e54c6cd-9e16-40b2-aa94-7ea719282beb",
+        "timestamp": 1796314921506
+      },
+      {
+        "executionId": "1b9fc019-8f73-43c6-8b24-cc7e381ae50f",
+        "chatSessionId": "sess_8e54c6cd-9e16-40b2-aa94-7ea719282beb",
+        "timestamp": 1796317506218
+      }
+    ],
+    "6.20 Write property test for duplicate enqueue": [
+      {
+        "executionId": "1b9fc019-8f73-43c6-8b24-cc7e381ae50f",
+        "chatSessionId": "sess_8e54c6cd-9e16-40b2-aa94-7ea719282beb",
+        "timestamp": 1796314921593
+      },
+      {
+        "executionId": "1b9fc019-8f73-43c6-8b24-cc7e381ae50f",
+        "chatSessionId": "sess_8e54c6cd-9e16-40b2-aa94-7ea719282beb",
+        "timestamp": 1796317506849
+      }
+    ],
+    "6.22 Write property test for in-flight recovery": [
+      {
+        "executionId": "1b9fc019-8f73-43c6-8b24-cc7e381ae50f",
+        "chatSessionId": "sess_8e54c6cd-9e16-40b2-aa94-7ea719282beb",
+        "timestamp": 1796317393461
+      },
+      {
+        "executionId": "1b9fc019-8f73-43c6-8b24-cc7e381ae50f",
+        "chatSessionId": "sess_8e54c6cd-9e16-40b2-aa94-7ea719282beb",
+        "timestamp": 1796317501545
+      }
+    ],
+    "7. Public entry point and boundary checks": [
+      {
+        "executionId": "1b9fc019-8f73-43c6-8b24-cc7e381ae50f",
+        "chatSessionId": "sess_8e54c6cd-9e16-40b2-aa94-7ea719282beb",
+        "timestamp": 1796317591026
+      }
+    ],
+    "7.2 Write unit tests for exports and module boundaries": [
+      {
+        "executionId": "1b9fc019-8f73-43c6-8b24-cc7e381ae50f",
+        "chatSessionId": "sess_8e54c6cd-9e16-40b2-aa94-7ea719282beb",
+        "timestamp": 1796317591134
+      },
+      {
+        "executionId": "1b9fc019-8f73-43c6-8b24-cc7e381ae50f",
+        "chatSessionId": "sess_8e54c6cd-9e16-40b2-aa94-7ea719282beb",
+        "timestamp": 1796317659094
       }
     ]
   }
