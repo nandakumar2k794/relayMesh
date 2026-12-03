@@ -10,8 +10,8 @@ All paths are relative to `packages/relaymesh-core/` unless stated otherwise. Pr
 
 ## Tasks
 
-- [ ] 1. Workspace and dependency setup
-  - [ ] 1.1 Update workspace config, dependencies, and gitignore
+- [x] 1. Workspace and dependency setup
+  - [x] 1.1 Update workspace config, dependencies, and gitignore
     - In `pnpm-workspace.yaml` (repo root), add `better-sqlite3: true` under `allowBuilds` and keep the existing `esbuild: true` entry
     - In `package.json` of `@relaymesh/core`, declare runtime dependencies `zod`, `libsodium-wrappers`, `better-sqlite3`
     - Declare dev dependencies `@types/libsodium-wrappers`, `@types/better-sqlite3`, `fast-check`
@@ -20,16 +20,16 @@ All paths are relative to `packages/relaymesh-core/` unless stated otherwise. Pr
     - Do not add `react`, `fastify`, or any frontend dependency
     - _Requirements: 9.1, 9.2, 9.3, 4.6, 1.12_
 
-  - [ ]* 1.2 Write unit tests for workspace configuration
+  - [x]* 1.2 Write unit tests for workspace configuration
     - File: `src/config.test.ts`
     - Assert `pnpm-workspace.yaml` contains `better-sqlite3: true` and `esbuild: true`
     - Assert `package.json` declares the required runtime and dev dependencies and no React or Fastify dependency
     - Assert `.gitignore` contains `keys/` and `*.key.json`
-    - Smoke test: `new Database(":memory:")` from better-sqlite3 loads and runs `SELECT 1`
+    - The better-sqlite3 smoke test lives in `src/storage/__tests__/native-binding.test.ts` (not in `config.test.ts`): `new Database(":memory:")` loads and runs `SELECT 1`, so the task 7.2 boundary scan passes
     - _Requirements: 9.1, 9.2, 9.3, 4.6, 1.12_
 
-- [ ] 2. Protocol module: schemas, validator, canonical printing, version vectors
-  - [ ] 2.1 Implement protocol schemas and validator
+- [x] 2. Protocol module: schemas, validator, canonical printing, version vectors
+  - [x] 2.1 Implement protocol schemas and validator
     - Create `src/protocol/schemas.ts` with `PrioritySchema`, `NodeIdSchema`, `MessageIdSchema`, `VersionVectorSchema`, recursive `JsonValueSchema` (finite numbers only), `BundleKindSchema`, `BundleSchema` (`z.strictObject`, `kind` default `DATA`, optional `ackFor` and `signature`), `DeliveryReceiptSchema`, `NeighborRecordSchema`, `ApplicationEventSchema`
     - Add `superRefine` on `BundleSchema` for `expiresAt > createdAt`, `hopCount <= hopLimit`, `ACK` requires `ackFor`, `DATA` forbids `ackFor`
     - Infer every exported TypeScript type from its zod schema
@@ -37,30 +37,30 @@ All paths are relative to `packages/relaymesh-core/` unless stated otherwise. Pr
     - Create `src/protocol/validator.ts` with `validateBundle`, `validateNodeId`, `validateDeliveryReceipt`, `validateNeighborRecord`, `validateApplicationEvent`, `validateVersionVector`, returning `ValidationResult<T>` with `{ path, message }` issues and never throwing
     - _Requirements: 1.1, 1.2, 1.3, 1.4, 1.5, 1.6, 1.7, 1.8, 1.9, 1.13, 1.14, 1.15, 1.16, 1.17, 1.18_
 
-  - [ ] 2.2 Implement canonical JSON, pretty-printer, and signable bytes
+  - [x] 2.2 Implement canonical JSON, pretty-printer, and signable bytes
     - Create `src/protocol/pretty-print.ts` with `canonicalJson(value)` (keys sorted ascending at every depth, array order kept), `printBundle(bundle)`, and `signableBytes(bundle)`
     - `signableBytes` returns UTF-8 bytes of the canonical JSON of the Bundle without `signature` and `hopCount`
     - Do not sign or verify anything
     - _Requirements: 1.11, 1.19, 1.20_
 
-  - [ ] 2.3 Implement version vector comparison and increment
+  - [x] 2.3 Implement version vector comparison and increment
     - Create `src/protocol/version-vector.ts` with `compareVersionVectors(a, b)` returning `equal | before | after | concurrent` (absent key counts as 0) and `incrementVersionVector(vector, nodeId)` returning a new object without mutating input
     - No merge or resolution logic
     - _Requirements: 2.1, 2.2, 2.3, 2.4, 2.7_
 
-  - [ ]* 2.4 Create protocol test arbitraries
+  - [x]* 2.4 Create protocol test arbitraries
     - File: `src/testing/arbitraries-protocol.ts`
     - fast-check arbitraries for `NodeId`, `MessageId`, `VersionVector`, JSON values (nested, finite numbers), and valid `Bundle` (including `ACK` bundles with `ackFor`)
     - _Requirements: 10.1, 10.2_
 
-  - [ ]* 2.5 Write unit tests for the validator
+  - [x]* 2.5 Write unit tests for the validator
     - File: `src/protocol/__tests__/validator.test.ts`
     - Valid bundles for each of the four priorities and both kinds
     - Invalid cases: expired, over-hop, unknown field, malformed Node_ID, `ACK` without `ackFor`, `DATA` with `ackFor`, non-JSON payload
     - Issues list each failing field path
     - _Requirements: 1.3, 1.5, 1.6, 1.7, 1.8, 1.9, 1.14, 1.15, 10.1_
 
-  - [ ]* 2.6 Write unit tests for the pretty-printer and signable bytes
+  - [x]* 2.6 Write unit tests for the pretty-printer and signable bytes
     - File: `src/protocol/__tests__/pretty-print.test.ts`
     - Fixed example with a nested payload asserting the exact canonical string
     - Fixed example for `signableBytes` excluding `signature` and `hopCount`
@@ -96,7 +96,7 @@ All paths are relative to `packages/relaymesh-core/` unless stated otherwise. Pr
     - `numRuns: 100`
     - **Validates: Requirements 1.9**
 
-  - [ ]* 2.12 Write property test for Bundle JSON round trip
+  - [x]* 2.12 Write property test for Bundle JSON round trip
     - File: `src/protocol/__tests__/p06-bundle-roundtrip.property.test.ts`
     - **Property 6: Bundle JSON round trip**
     - `numRuns: 100`
@@ -126,13 +126,13 @@ All paths are relative to `packages/relaymesh-core/` unless stated otherwise. Pr
     - `numRuns: 100`
     - **Validates: Requirements 2.3**
 
-  - [ ]* 2.17 Write property test for comparator antisymmetry
+  - [x]* 2.17 Write property test for comparator antisymmetry
     - File: `src/protocol/__tests__/p11-vv-antisymmetry.property.test.ts`
     - **Property 11: Comparator antisymmetry**
     - `numRuns: 100`
     - **Validates: Requirements 2.5**
 
-  - [ ]* 2.18 Write property test for comparator reflexivity
+  - [x]* 2.18 Write property test for comparator reflexivity
     - File: `src/protocol/__tests__/p12-vv-reflexivity.property.test.ts`
     - **Property 12: Comparator reflexivity**
     - `numRuns: 100`
@@ -156,11 +156,11 @@ All paths are relative to `packages/relaymesh-core/` unless stated otherwise. Pr
     - `numRuns: 100`
     - **Validates: Requirements 1.19, 1.20**
 
-- [ ] 3. Checkpoint - Protocol module
+- [~] 3. Checkpoint - Protocol module
   - Ensure all tests pass, ask the user if questions arise.
 
 - [ ] 4. Identity module
-  - [ ] 4.1 Implement identity generation and signing
+  - [~] 4.1 Implement identity generation and signing
     - Create `src/identity/identity.ts` with `NodeIdentity` and `generateIdentity()`
     - Await libsodium `ready` before every cryptographic operation
     - Generate a random 32-byte seed, build the keypair with `crypto_sign_seed_keypair`, derive `nodeId` as lowercase hex of the public key
@@ -168,7 +168,7 @@ All paths are relative to `packages/relaymesh-core/` unless stated otherwise. Pr
     - Implement `sign(bytes)` with `crypto_sign_detached` and `toJSON()` returning only `nodeId` and base64 `publicKey`
     - _Requirements: 3.1, 3.2, 3.3, 3.4, 3.5, 3.6, 3.7_
 
-  - [ ] 4.2 Implement Key_File save and load
+  - [~] 4.2 Implement Key_File save and load
     - Create `src/identity/key-file.ts` with `saveIdentity(identity, path, { overwrite? })` and `loadIdentity(path)` and `IdentityError` kinds `not_found`, `invalid_key_file`, `key_mismatch`, plus `already_exists` on save
     - File format `{ nodeId, publicKey (base64), seed (base64) }`, mode `0o600` where supported, atomic write via temp file and rename
     - Refuse to overwrite an existing file unless `overwrite: true`
@@ -221,11 +221,11 @@ All paths are relative to `packages/relaymesh-core/` unless stated otherwise. Pr
     - `numRuns: 25`
     - **Validates: Requirements 4.5**
 
-- [ ] 5. Checkpoint - Identity module
+- [~] 5. Checkpoint - Identity module
   - Ensure all tests pass, ask the user if questions arise.
 
 - [ ] 6. Storage module
-  - [ ] 6.1 Implement storage errors, row types, migrations, and database opening
+  - [~] 6.1 Implement storage errors, row types, migrations, and database opening
     - Create `src/storage/errors.ts` with `StorageError` kinds `validation`, `duplicate`, `constraint`, `io`, `migration`, `version_too_new`, `node_id_mismatch`, `StorageResult<T>`, and a mapper from `better-sqlite3` errors (including `SQLITE_CONSTRAINT_FOREIGNKEY`) to these kinds so raw driver errors never escape
     - Create `src/storage/types.ts` with `OutgoingState`, `OutgoingQueueRow`, `OutgoingStatePatch`, `IncomingQueueRow`, and the `Storage` interface, reusing protocol types
     - Create `src/storage/migrations.ts` with ordered `MIGRATIONS` containing version 1, which creates all nine Entity_Tables plus the `migrations` table with the foreign keys and unique constraints from the design (migration 1 does not insert the local node)
@@ -233,7 +233,7 @@ All paths are relative to `packages/relaymesh-core/` unless stated otherwise. Pr
     - Return `io` errors with the path and cause when the file cannot be opened
     - _Requirements: 5.1, 5.2, 5.3, 5.4, 5.5, 5.6, 5.7, 5.8, 5.9, 5.10, 5.11, 5.12, 7.4, 7.5, 8.2, 8.3_
 
-  - [ ] 6.2 Implement bundle and queue operations
+  - [~] 6.2 Implement bundle and queue operations
     - Create `src/storage/bundle-ops.ts` exporting a factory taking the database handle
     - `storeBundle`, `getBundle`: validate with `validateBundle` before any SQL; `INSERT OR IGNORE` into `messages` with `priority`, `priority_rank`, `created_at`, `expires_at`, `hop_limit`, and `bundle_json` (via `printBundle`); duplicate reports `{ duplicate: true }` and leaves the row unchanged
     - `enqueueOutgoing`, `enqueueIncoming`: write the `messages` row and queue row in one transaction; an existing `messageId` returns `{ ok: true, value: { duplicate: true } }` and writes nothing
@@ -243,7 +243,7 @@ All paths are relative to `packages/relaymesh-core/` unless stated otherwise. Pr
     - Use bound parameters for every statement
     - _Requirements: 6.2, 6.3, 6.4, 6.5, 6.6, 6.7, 6.8, 6.9, 6.14, 6.15, 6.16, 6.17, 6.18, 6.19, 6.20, 6.21, 6.22, 6.23, 6.24, 6.25, 6.26, 7.2, 7.3_
 
-  - [ ] 6.3 Implement receipt, forwarding, neighbor, event, and sync metadata operations
+  - [~] 6.3 Implement receipt, forwarding, neighbor, event, and sync metadata operations
     - Create `src/storage/record-ops.ts` exporting a factory taking the database handle
     - `appendDeliveryReceipt`, `getDeliveryReceipts`, `appendForwardingHistory`, `getForwardingHistory`: validate first, check the `messageId` exists in `messages` before `INSERT OR IGNORE` and return a `constraint` error otherwise, expose no update or delete path, repeated keys succeed without changing the table, reads ordered by `id`
     - `upsertNeighbor`, `getNeighbor`, `listNeighbors` (ordered by `node_id`)
@@ -252,7 +252,7 @@ All paths are relative to `packages/relaymesh-core/` unless stated otherwise. Pr
     - Validate every record against its Protocol_Schema before SQL and use bound parameters
     - _Requirements: 6.1, 6.2, 6.3, 6.4, 6.10, 6.11, 6.12, 6.13, 6.14, 6.15, 6.27, 6.28, 6.29, 6.30, 6.31, 6.32, 6.33_
 
-  - [ ] 6.4 Assemble `openStorage`
+  - [~] 6.4 Assemble `openStorage`
     - Create `src/storage/storage.ts` with `openStorage({ path, localNodeId })` that calls `openDatabase`, composes the bundle-ops and record-ops factories into the `Storage` interface, and implements `close()`
     - Return typed `StorageResult` errors from every failure path with no raw driver errors
     - _Requirements: 5.1, 5.11, 5.12, 7.3, 7.5, 8.1_
@@ -335,7 +335,7 @@ All paths are relative to `packages/relaymesh-core/` unless stated otherwise. Pr
   - [ ]* 6.17 Write property test for transaction rollback
     - File: `src/storage/__tests__/p29-no-partial-rows.property.test.ts`
     - **Property 29: Interrupted transactions leave no partial rows**
-    - `numRuns: 25`
+    - `numRuns: 25`; trigger a real constraint failure mid-transaction (e.g. a foreign-key or unique violation after the first write) and assert rollback; add no fault-injection code to production modules
     - **Validates: Requirements 7.2**
 
   - [ ]* 6.18 Write property test for node isolation
@@ -387,7 +387,7 @@ All paths are relative to `packages/relaymesh-core/` unless stated otherwise. Pr
     - **Validates: Requirements 6.29**
 
 - [ ] 7. Public entry point and boundary checks
-  - [ ] 7.1 Wire the public entry point
+  - [~] 7.1 Wire the public entry point
     - Update `src/index.ts` to export Protocol_Schemas and types, validators, `printBundle`, `canonicalJson`, `signableBytes`, version vector functions, identity functions and types, and `openStorage` with storage types
     - Replace any placeholder export that conflicts, keeping `src/index.test.ts` passing or updating it to match
     - Confirm the package compiles under the repository strict TypeScript config with no `any`
@@ -399,7 +399,7 @@ All paths are relative to `packages/relaymesh-core/` unless stated otherwise. Pr
     - Scan `src/` to assert `better-sqlite3` is imported only under `src/storage/` and no file imports `react` or `fastify`
     - _Requirements: 5.11, 9.5, 1.12_
 
-- [ ] 8. Final checkpoint - Ensure all tests pass
+- [~] 8. Final checkpoint - Ensure all tests pass
   - Ensure all tests pass, ask the user if questions arise.
 
 ## Notes

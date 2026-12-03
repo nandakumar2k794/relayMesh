@@ -5,6 +5,7 @@ dist/
 *.db-wal
 *.db-shm
 keys/
+*.key.json
 .env
 .env.*
 *.tsbuildinfo

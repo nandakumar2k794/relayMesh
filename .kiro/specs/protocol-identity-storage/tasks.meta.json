@@ -1,0 +1,250 @@
+{
+  "pbtResults": {
+    "2.17 Write property test for comparator antisymmetry": {
+      "status": "passed",
+      "lastRunTimestamp": 1796311801959
+    },
+    "2.12 Write property test for Bundle JSON round trip": {
+      "status": "passed",
+      "lastRunTimestamp": 1796311818929
+    }
+  },
+  "executionHistory": {
+    "1.1 Update workspace config, dependencies, and gitignore": [
+      {
+        "executionId": "d93f2e7b-b46c-42c3-918d-8d2cce641cdb",
+        "chatSessionId": "sess_8e54c6cd-9e16-40b2-aa94-7ea719282beb",
+        "timestamp": 1796310460238
+      },
+      {
+        "executionId": "d93f2e7b-b46c-42c3-918d-8d2cce641cdb",
+        "chatSessionId": "sess_8e54c6cd-9e16-40b2-aa94-7ea719282beb",
+        "timestamp": 1796310471018
+      },
+      {
+        "executionId": "d93f2e7b-b46c-42c3-918d-8d2cce641cdb",
+        "chatSessionId": "sess_8e54c6cd-9e16-40b2-aa94-7ea719282beb",
+        "timestamp": 1796310566574
+      }
+    ],
+    "2.1 Implement protocol schemas and validator": [
+      {
+        "executionId": "d93f2e7b-b46c-42c3-918d-8d2cce641cdb",
+        "chatSessionId": "sess_8e54c6cd-9e16-40b2-aa94-7ea719282beb",
+        "timestamp": 1796310460428
+      },
+      {
+        "executionId": "d93f2e7b-b46c-42c3-918d-8d2cce641cdb",
+        "chatSessionId": "sess_8e54c6cd-9e16-40b2-aa94-7ea719282beb",
+        "timestamp": 1796310575405
+      },
+      {
+        "executionId": "d93f2e7b-b46c-42c3-918d-8d2cce641cdb",
+        "chatSessionId": "sess_8e54c6cd-9e16-40b2-aa94-7ea719282beb",
+        "timestamp": 1796310803103
+      }
+    ],
+    "2.2 Implement canonical JSON, pretty-printer, and signable bytes": [
+      {
+        "executionId": "d93f2e7b-b46c-42c3-918d-8d2cce641cdb",
+        "chatSessionId": "sess_8e54c6cd-9e16-40b2-aa94-7ea719282beb",
+        "timestamp": 1796310460529
+      },
+      {
+        "executionId": "d93f2e7b-b46c-42c3-918d-8d2cce641cdb",
+        "chatSessionId": "sess_8e54c6cd-9e16-40b2-aa94-7ea719282beb",
+        "timestamp": 1796310816565
+      },
+      {
+        "executionId": "d93f2e7b-b46c-42c3-918d-8d2cce641cdb",
+        "chatSessionId": "sess_8e54c6cd-9e16-40b2-aa94-7ea719282beb",
+        "timestamp": 1796311750881
+      }
+    ],
+    "2.3 Implement version vector comparison and increment": [
+      {
+        "executionId": "d93f2e7b-b46c-42c3-918d-8d2cce641cdb",
+        "chatSessionId": "sess_8e54c6cd-9e16-40b2-aa94-7ea719282beb",
+        "timestamp": 1796310460591
+      },
+      {
+        "executionId": "d93f2e7b-b46c-42c3-918d-8d2cce641cdb",
+        "chatSessionId": "sess_8e54c6cd-9e16-40b2-aa94-7ea719282beb",
+        "timestamp": 1796310817433
+      },
+      {
+        "executionId": "d93f2e7b-b46c-42c3-918d-8d2cce641cdb",
+        "chatSessionId": "sess_8e54c6cd-9e16-40b2-aa94-7ea719282beb",
+        "timestamp": 1796311751434
+      }
+    ],
+    "3. Checkpoint - Protocol module": [
+      {
+        "executionId": "d93f2e7b-b46c-42c3-918d-8d2cce641cdb",
+        "chatSessionId": "sess_8e54c6cd-9e16-40b2-aa94-7ea719282beb",
+        "timestamp": 1796310460652
+      }
+    ],
+    "4.1 Implement identity generation and signing": [
+      {
+        "executionId": "d93f2e7b-b46c-42c3-918d-8d2cce641cdb",
+        "chatSessionId": "sess_8e54c6cd-9e16-40b2-aa94-7ea719282beb",
+        "timestamp": 1796310460706
+      }
+    ],
+    "4.2 Implement Key_File save and load": [
+      {
+        "executionId": "d93f2e7b-b46c-42c3-918d-8d2cce641cdb",
+        "chatSessionId": "sess_8e54c6cd-9e16-40b2-aa94-7ea719282beb",
+        "timestamp": 1796310460758
+      }
+    ],
+    "5. Checkpoint - Identity module": [
+      {
+        "executionId": "d93f2e7b-b46c-42c3-918d-8d2cce641cdb",
+        "chatSessionId": "sess_8e54c6cd-9e16-40b2-aa94-7ea719282beb",
+        "timestamp": 1796310460847
+      }
+    ],
+    "6.1 Implement storage errors, row types, migrations, and database opening": [
+      {
+        "executionId": "d93f2e7b-b46c-42c3-918d-8d2cce641cdb",
+        "chatSessionId": "sess_8e54c6cd-9e16-40b2-aa94-7ea719282beb",
+        "timestamp": 1796310460936
+      }
+    ],
+    "6.2 Implement bundle and queue operations": [
+      {
+        "executionId": "d93f2e7b-b46c-42c3-918d-8d2cce641cdb",
+        "chatSessionId": "sess_8e54c6cd-9e16-40b2-aa94-7ea719282beb",
+        "timestamp": 1796310461085
+      }
+    ],
+    "6.3 Implement receipt, forwarding, neighbor, event, and sync metadata operations": [
+      {
+        "executionId": "d93f2e7b-b46c-42c3-918d-8d2cce641cdb",
+        "chatSessionId": "sess_8e54c6cd-9e16-40b2-aa94-7ea719282beb",
+        "timestamp": 1796310461147
+      }
+    ],
+    "6.4 Assemble `openStorage`": [
+      {
+        "executionId": "d93f2e7b-b46c-42c3-918d-8d2cce641cdb",
+        "chatSessionId": "sess_8e54c6cd-9e16-40b2-aa94-7ea719282beb",
+        "timestamp": 1796310461242
+      }
+    ],
+    "7.1 Wire the public entry point": [
+      {
+        "executionId": "d93f2e7b-b46c-42c3-918d-8d2cce641cdb",
+        "chatSessionId": "sess_8e54c6cd-9e16-40b2-aa94-7ea719282beb",
+        "timestamp": 1796310461323
+      }
+    ],
+    "8. Final checkpoint - Ensure all tests pass": [
+      {
+        "executionId": "d93f2e7b-b46c-42c3-918d-8d2cce641cdb",
+        "chatSessionId": "sess_8e54c6cd-9e16-40b2-aa94-7ea719282beb",
+        "timestamp": 1796310461424
+      }
+    ],
+    "1. Workspace and dependency setup": [
+      {
+        "executionId": "d93f2e7b-b46c-42c3-918d-8d2cce641cdb",
+        "chatSessionId": "sess_8e54c6cd-9e16-40b2-aa94-7ea719282beb",
+        "timestamp": 1796310567157
+      }
+    ],
+    "1.2 Write unit tests for workspace configuration": [
+      {
+        "executionId": "d93f2e7b-b46c-42c3-918d-8d2cce641cdb",
+        "chatSessionId": "sess_8e54c6cd-9e16-40b2-aa94-7ea719282beb",
+        "timestamp": 1796310575018
+      },
+      {
+        "executionId": "d93f2e7b-b46c-42c3-918d-8d2cce641cdb",
+        "chatSessionId": "sess_8e54c6cd-9e16-40b2-aa94-7ea719282beb",
+        "timestamp": 1796310801978
+      }
+    ],
+    "2.4 Create protocol test arbitraries": [
+      {
+        "executionId": "d93f2e7b-b46c-42c3-918d-8d2cce641cdb",
+        "chatSessionId": "sess_8e54c6cd-9e16-40b2-aa94-7ea719282beb",
+        "timestamp": 1796310818021
+      },
+      {
+        "executionId": "d93f2e7b-b46c-42c3-918d-8d2cce641cdb",
+        "chatSessionId": "sess_8e54c6cd-9e16-40b2-aa94-7ea719282beb",
+        "timestamp": 1796311751929
+      }
+    ],
+    "2. Protocol module: schemas, validator, canonical printing, version vectors": [
+      {
+        "executionId": "d93f2e7b-b46c-42c3-918d-8d2cce641cdb",
+        "chatSessionId": "sess_8e54c6cd-9e16-40b2-aa94-7ea719282beb",
+        "timestamp": 1796311751494
+      }
+    ],
+    "2.5 Write unit tests for the validator": [
+      {
+        "executionId": "d93f2e7b-b46c-42c3-918d-8d2cce641cdb",
+        "chatSessionId": "sess_8e54c6cd-9e16-40b2-aa94-7ea719282beb",
+        "timestamp": 1796311757797
+      },
+      {
+        "executionId": "d93f2e7b-b46c-42c3-918d-8d2cce641cdb",
+        "chatSessionId": "sess_8e54c6cd-9e16-40b2-aa94-7ea719282beb",
+        "timestamp": 1796311873640
+      }
+    ],
+    "2.6 Write unit tests for the pretty-printer and signable bytes": [
+      {
+        "executionId": "d93f2e7b-b46c-42c3-918d-8d2cce641cdb",
+        "chatSessionId": "sess_8e54c6cd-9e16-40b2-aa94-7ea719282beb",
+        "timestamp": 1796311758010
+      },
+      {
+        "executionId": "d93f2e7b-b46c-42c3-918d-8d2cce641cdb",
+        "chatSessionId": "sess_8e54c6cd-9e16-40b2-aa94-7ea719282beb",
+        "timestamp": 1796311874192
+      }
+    ],
+    "2.12 Write property test for Bundle JSON round trip": [
+      {
+        "executionId": "d93f2e7b-b46c-42c3-918d-8d2cce641cdb",
+        "chatSessionId": "sess_8e54c6cd-9e16-40b2-aa94-7ea719282beb",
+        "timestamp": 1796311758133
+      },
+      {
+        "executionId": "d93f2e7b-b46c-42c3-918d-8d2cce641cdb",
+        "chatSessionId": "sess_8e54c6cd-9e16-40b2-aa94-7ea719282beb",
+        "timestamp": 1796311875039
+      }
+    ],
+    "2.17 Write property test for comparator antisymmetry": [
+      {
+        "executionId": "d93f2e7b-b46c-42c3-918d-8d2cce641cdb",
+        "chatSessionId": "sess_8e54c6cd-9e16-40b2-aa94-7ea719282beb",
+        "timestamp": 1796311758491
+      },
+      {
+        "executionId": "d93f2e7b-b46c-42c3-918d-8d2cce641cdb",
+        "chatSessionId": "sess_8e54c6cd-9e16-40b2-aa94-7ea719282beb",
+        "timestamp": 1796311875505
+      }
+    ],
+    "2.18 Write property test for comparator reflexivity": [
+      {
+        "executionId": "d93f2e7b-b46c-42c3-918d-8d2cce641cdb",
+        "chatSessionId": "sess_8e54c6cd-9e16-40b2-aa94-7ea719282beb",
+        "timestamp": 1796311758768
+      },
+      {
+        "executionId": "d93f2e7b-b46c-42c3-918d-8d2cce641cdb",
+        "chatSessionId": "sess_8e54c6cd-9e16-40b2-aa94-7ea719282beb",
+        "timestamp": 1796311875863
+      }
+    ]
+  }
+}
