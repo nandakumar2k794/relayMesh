@@ -221,6 +221,12 @@ All paths are relative to `packages/relaymesh-core/` unless stated otherwise. Pr
     - `numRuns: 25`
     - **Validates: Requirements 4.5**
 
+  - [x] 4.10 Add key generation script
+    - Create `scripts/make-key.ts` in `packages/relaymesh-core` (run with `tsx`): generates an identity with `generateIdentity()`, saves it with `saveIdentity` to `keys/test-node.key.json` relative to the repo root, and prints the file path and the nodeId
+    - Imports from `src/identity/*` directly; refuses to overwrite an existing key file (no `overwrite` option); never prints the seed
+    - Add `tsx` as a dev dependency of `@relaymesh/core`; do not commit the key file (`keys/` and `*.key.json` are already gitignored)
+    - _Requirements: 3.1, 4.1, 4.5, 4.6_
+
 - [~] 5. Checkpoint - Identity module
   - Ensure all tests pass, ask the user if questions arise.
 
