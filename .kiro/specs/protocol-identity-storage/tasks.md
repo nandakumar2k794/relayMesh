@@ -406,7 +406,7 @@ All paths are relative to `packages/relaymesh-core/` unless stated otherwise. Pr
     - Scan `src/` to assert `better-sqlite3` is imported only under `src/storage/` and no file imports `react` or `fastify`
     - _Requirements: 5.11, 9.5, 1.12_
 
-- [~] 8. Final checkpoint - Ensure all tests pass
+- [ ] 8. Final checkpoint - Ensure all tests pass
   - Ensure all tests pass, ask the user if questions arise.
 
 ## Notes

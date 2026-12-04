@@ -22,6 +22,7 @@ export interface BundleOps {
   enqueueOutgoing(bundle: Bundle, nextHopNodeId: NodeId): StorageResult<{ duplicate: boolean }>;
   enqueueIncoming(bundle: Bundle): StorageResult<{ duplicate: boolean }>;
   listPendingOutgoing(): StorageResult<OutgoingQueueRow[]>;
+  listOutgoing(): StorageResult<OutgoingQueueRow[]>;
   updateOutgoingState(messageId: MessageId, patch: OutgoingStatePatch): StorageResult<void>;
   recoverInFlight(): StorageResult<{ recovered: number }>;
   listPendingIncoming(): StorageResult<IncomingQueueRow[]>;
@@ -47,6 +48,16 @@ interface OutgoingRowRecord {
   attempt_count: number;
   next_attempt_at: number;
   state: string;
+}
+
+function toOutgoingQueueRow(r: OutgoingRowRecord): OutgoingQueueRow {
+  return {
+    messageId: r.message_id,
+    nextHopNodeId: r.next_hop_node_id,
+    attemptCount: r.attempt_count,
+    nextAttemptAt: r.next_attempt_at,
+    state: r.state as OutgoingState,
+  };
 }
 
 interface IncomingRowRecord {
@@ -159,17 +170,20 @@ export function createBundleOps(db: Db): BundleOps {
           "SELECT q.message_id, q.next_hop_node_id, q.attempt_count, q.next_attempt_at, q.state FROM outgoing_queue q JOIN messages m ON m.message_id = q.message_id WHERE q.state = ? ORDER BY m.priority_rank ASC, q.next_attempt_at ASC, q.rowid ASC",
         )
         .all("pending") as OutgoingRowRecord[];
-      return storageOk(
-        rows.map(
-          (r): OutgoingQueueRow => ({
-            messageId: r.message_id,
-            nextHopNodeId: r.next_hop_node_id,
-            attemptCount: r.attempt_count,
-            nextAttemptAt: r.next_attempt_at,
-            state: r.state as OutgoingState,
-          }),
-        ),
-      );
+      return storageOk(rows.map(toOutgoingQueueRow));
+    } catch (err) {
+      return storageErr(mapSqliteError(err, path));
+    }
+  }
+
+  function listOutgoing(): StorageResult<OutgoingQueueRow[]> {
+    try {
+      const rows = db
+        .prepare(
+          "SELECT q.message_id, q.next_hop_node_id, q.attempt_count, q.next_attempt_at, q.state FROM outgoing_queue q JOIN messages m ON m.message_id = q.message_id ORDER BY m.priority_rank ASC, q.next_attempt_at ASC, q.rowid ASC",
+        )
+        .all() as OutgoingRowRecord[];
+      return storageOk(rows.map(toOutgoingQueueRow));
     } catch (err) {
       return storageErr(mapSqliteError(err, path));
     }
@@ -265,6 +279,7 @@ export function createBundleOps(db: Db): BundleOps {
     enqueueOutgoing,
     enqueueIncoming,
     listPendingOutgoing,
+    listOutgoing,
     updateOutgoingState,
     recoverInFlight,
     listPendingIncoming,

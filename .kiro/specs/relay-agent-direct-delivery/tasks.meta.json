@@ -1,0 +1,165 @@
+{
+  "pbtResults": {},
+  "executionHistory": {
+    "1.1 **[S1 CHANGE]** Implement `listOutgoing` in core storage": [
+      {
+        "executionId": "109418fc-5900-4f75-bb66-a844185cc2e0",
+        "chatSessionId": "sess_42aa94fd-6028-4719-bd5c-fbcdf7d49d83",
+        "timestamp": 1796322354970
+      },
+      {
+        "executionId": "109418fc-5900-4f75-bb66-a844185cc2e0",
+        "chatSessionId": "sess_42aa94fd-6028-4719-bd5c-fbcdf7d49d83",
+        "timestamp": 1796322429912
+      }
+    ],
+    "1.2 **[S1 CHANGE]** Write core unit and integration tests for `listOutgoing`": [
+      {
+        "executionId": "65dd5ff3-044a-4be8-8ea2-29ddc336ee50",
+        "chatSessionId": "sess_42aa94fd-6028-4719-bd5c-fbcdf7d49d83",
+        "timestamp": 1796322551608
+      },
+      {
+        "executionId": "65dd5ff3-044a-4be8-8ea2-29ddc336ee50",
+        "chatSessionId": "sess_42aa94fd-6028-4719-bd5c-fbcdf7d49d83",
+        "timestamp": 1796322727099
+      }
+    ],
+    "1.3 **[S1 CHANGE]** Extend the public-API test for `listOutgoing`": [
+      {
+        "executionId": "65dd5ff3-044a-4be8-8ea2-29ddc336ee50",
+        "chatSessionId": "sess_42aa94fd-6028-4719-bd5c-fbcdf7d49d83",
+        "timestamp": 1796322552482
+      },
+      {
+        "executionId": "65dd5ff3-044a-4be8-8ea2-29ddc336ee50",
+        "chatSessionId": "sess_42aa94fd-6028-4719-bd5c-fbcdf7d49d83",
+        "timestamp": 1796322727638
+      }
+    ],
+    "1. S1 change: additive `Storage.listOutgoing()` (the only change to `packages/relaymesh-core`)": [
+      {
+        "executionId": "65dd5ff3-044a-4be8-8ea2-29ddc336ee50",
+        "chatSessionId": "sess_42aa94fd-6028-4719-bd5c-fbcdf7d49d83",
+        "timestamp": 1796322727766
+      }
+    ],
+    "2. Checkpoint - Core `listOutgoing` is tested and built before the relay agent consumes it": [
+      {
+        "executionId": "988452ef-a3ca-4cae-a540-fe01b8eda656",
+        "chatSessionId": "sess_42aa94fd-6028-4719-bd5c-fbcdf7d49d83",
+        "timestamp": 1796322805363
+      },
+      {
+        "executionId": "988452ef-a3ca-4cae-a540-fe01b8eda656",
+        "chatSessionId": "sess_42aa94fd-6028-4719-bd5c-fbcdf7d49d83",
+        "timestamp": 1796322906729
+      }
+    ],
+    "3.1 Add dependencies and scripts to `nodes/relay-agent/package.json`": [
+      {
+        "executionId": "caf5c672-c9a8-4288-bb63-64594503c9b6",
+        "chatSessionId": "sess_42aa94fd-6028-4719-bd5c-fbcdf7d49d83",
+        "timestamp": 1796322974345
+      },
+      {
+        "executionId": "caf5c672-c9a8-4288-bb63-64594503c9b6",
+        "chatSessionId": "sess_42aa94fd-6028-4719-bd5c-fbcdf7d49d83",
+        "timestamp": 1796323101652
+      }
+    ],
+    "3.2 Implement `errors.ts`, `neighbor-registry.ts` and `config.ts`": [
+      {
+        "executionId": "ad10d572-b762-4192-8d5a-6d83a4fbf4b5",
+        "chatSessionId": "sess_42aa94fd-6028-4719-bd5c-fbcdf7d49d83",
+        "timestamp": 1796323161876
+      },
+      {
+        "executionId": "ad10d572-b762-4192-8d5a-6d83a4fbf4b5",
+        "chatSessionId": "sess_42aa94fd-6028-4719-bd5c-fbcdf7d49d83",
+        "timestamp": 1796323402866
+      }
+    ],
+    "3.3 Create shared test support helpers": [
+      {
+        "executionId": "ad10d572-b762-4192-8d5a-6d83a4fbf4b5",
+        "chatSessionId": "sess_42aa94fd-6028-4719-bd5c-fbcdf7d49d83",
+        "timestamp": 1796323163270
+      },
+      {
+        "executionId": "ad10d572-b762-4192-8d5a-6d83a4fbf4b5",
+        "chatSessionId": "sess_42aa94fd-6028-4719-bd5c-fbcdf7d49d83",
+        "timestamp": 1796323403271
+      }
+    ],
+    "3.4 Write unit tests for config, errors and registry": [
+      {
+        "executionId": "6b64ae22-8ab3-4e73-9eb4-d1ac44f9db61",
+        "chatSessionId": "sess_42aa94fd-6028-4719-bd5c-fbcdf7d49d83",
+        "timestamp": 1796323526511
+      },
+      {
+        "executionId": "6b64ae22-8ab3-4e73-9eb4-d1ac44f9db61",
+        "chatSessionId": "sess_42aa94fd-6028-4719-bd5c-fbcdf7d49d83",
+        "timestamp": 1796324040659
+      }
+    ],
+    "3. Relay-agent foundation: dependencies, config, errors, registry, test support": [
+      {
+        "executionId": "6b64ae22-8ab3-4e73-9eb4-d1ac44f9db61",
+        "chatSessionId": "sess_42aa94fd-6028-4719-bd5c-fbcdf7d49d83",
+        "timestamp": 1796324041196
+      }
+    ],
+    "4.1 Implement `transport.ts`": [
+      {
+        "executionId": "387ee3e1-e8b7-4b62-a552-19f8849862ca",
+        "chatSessionId": "sess_42aa94fd-6028-4719-bd5c-fbcdf7d49d83",
+        "timestamp": 1796324357670
+      },
+      {
+        "executionId": "387ee3e1-e8b7-4b62-a552-19f8849862ca",
+        "chatSessionId": "sess_42aa94fd-6028-4719-bd5c-fbcdf7d49d83",
+        "timestamp": 1796324510773
+      }
+    ],
+    "4.2 Write unit tests for `classify` and `resolveTransportOutcome`": [
+      {
+        "executionId": "95d68594-b150-4cd8-b645-d8fc484fdcf4",
+        "chatSessionId": "sess_42aa94fd-6028-4719-bd5c-fbcdf7d49d83",
+        "timestamp": 1796324581906
+      },
+      {
+        "executionId": "95d68594-b150-4cd8-b645-d8fc484fdcf4",
+        "chatSessionId": "sess_42aa94fd-6028-4719-bd5c-fbcdf7d49d83",
+        "timestamp": 1796324795050
+      }
+    ],
+    "4.3 Write transport tests against stub servers": [
+      {
+        "executionId": "95d68594-b150-4cd8-b645-d8fc484fdcf4",
+        "chatSessionId": "sess_42aa94fd-6028-4719-bd5c-fbcdf7d49d83",
+        "timestamp": 1796324808326
+      }
+    ],
+    "4. HTTP_Transport: classification, abort resolution and send": [
+      {
+        "executionId": "95d68594-b150-4cd8-b645-d8fc484fdcf4",
+        "chatSessionId": "sess_42aa94fd-6028-4719-bd5c-fbcdf7d49d83",
+        "timestamp": 1796324808659
+      }
+    ],
+    "5.1 Implement `message-builder.ts`": [
+      {
+        "executionId": "01f5e1fd-bc25-4fe1-9986-3d934cec285a",
+        "chatSessionId": "sess_42aa94fd-6028-4719-bd5c-fbcdf7d49d83",
+        "timestamp": 1796384033434
+      },
+      {
+        "executionId": "01f5e1fd-bc25-4fe1-9986-3d934cec285a",
+        "chatSessionId": "sess_42aa94fd-6028-4719-bd5c-fbcdf7d49d83",
+        "timestamp": 1796384206847
+      }
+    ]
+  }
+}

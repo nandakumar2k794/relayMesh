@@ -1,8 +1,11 @@
-import { readdirSync, readFileSync } from "node:fs";
+import fc from "fast-check";
+import { mkdtempSync, readdirSync, readFileSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
 import { dirname, join, relative, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
-import { describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import * as api from "../index.js";
+import { bundleArb } from "../testing/arbitraries-protocol.js";
 
 const srcDir = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 
@@ -75,6 +78,81 @@ describe("public entry point", () => {
   it("does not expose identityFromSeed or getIdentitySeed", () => {
     expect(api).not.toHaveProperty("identityFromSeed");
     expect(api).not.toHaveProperty("getIdentitySeed");
+  });
+
+  it("has exactly the expected runtime export names (listOutgoing added no new export)", () => {
+    expect(Object.keys(api).sort()).toEqual(
+      [
+        "ApplicationEventSchema",
+        "BundleKindSchema",
+        "BundleSchema",
+        "CORE_PACKAGE_NAME",
+        "DeliveryReceiptSchema",
+        "ForwardingHistoryEntrySchema",
+        "JsonValueSchema",
+        "MessageIdSchema",
+        "NeighborRecordSchema",
+        "NodeIdSchema",
+        "PrioritySchema",
+        "VersionVectorSchema",
+        "canonicalJson",
+        "compareVersionVectors",
+        "generateIdentity",
+        "incrementVersionVector",
+        "loadIdentity",
+        "openStorage",
+        "printBundle",
+        "saveIdentity",
+        "signableBytes",
+        "validateApplicationEvent",
+        "validateBundle",
+        "validateDeliveryReceipt",
+        "validateNeighborRecord",
+        "validateNodeId",
+        "validateVersionVector",
+      ].sort(),
+    );
+  });
+});
+
+describe("Storage.listOutgoing via the public entry point", () => {
+  let dir: string;
+  let storage: api.Storage | undefined;
+
+  beforeEach(() => {
+    dir = mkdtempSync(join(tmpdir(), "relaymesh-public-api-"));
+  });
+
+  afterEach(() => {
+    storage?.close();
+    storage = undefined;
+    rmSync(dir, { recursive: true, force: true });
+  });
+
+  it("is a function on a file-backed Storage and returns ok with the enqueued row", () => {
+    const opened = api.openStorage({
+      path: join(dir, "node.sqlite"),
+      localNodeId: "a".repeat(64),
+    });
+    if (!opened.ok) throw new Error(`openStorage failed: ${JSON.stringify(opened.error)}`);
+    storage = opened.value;
+    expect(typeof storage.listOutgoing).toBe("function");
+
+    const empty = storage.listOutgoing();
+    expect(empty).toEqual({ ok: true, value: [] });
+
+    const bundle = fc.sample(bundleArb, { seed: 7, numRuns: 1 })[0] as api.Bundle;
+    const hop = "b".repeat(64);
+    expect(storage.enqueueOutgoing(bundle, hop)).toEqual({ ok: true, value: { duplicate: false } });
+
+    const listed = storage.listOutgoing();
+    expect(listed.ok).toBe(true);
+    if (listed.ok) {
+      expect(listed.value).toHaveLength(1);
+      expect(listed.value[0]?.messageId).toBe(bundle.messageId);
+      expect(listed.value[0]?.nextHopNodeId).toBe(hop);
+      expect(listed.value[0]?.state).toBe("pending");
+    }
   });
 });
 

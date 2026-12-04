@@ -48,6 +48,7 @@ export interface Storage {
   enqueueOutgoing(bundle: Bundle, nextHopNodeId: NodeId): StorageResult<{ duplicate: boolean }>;
   enqueueIncoming(bundle: Bundle): StorageResult<{ duplicate: boolean }>;
   listPendingOutgoing(): StorageResult<OutgoingQueueRow[]>;
+  listOutgoing(): StorageResult<OutgoingQueueRow[]>;
   updateOutgoingState(messageId: MessageId, patch: OutgoingStatePatch): StorageResult<void>;
   recoverInFlight(): StorageResult<{ recovered: number }>;
   listPendingIncoming(): StorageResult<IncomingQueueRow[]>;
