@@ -23,7 +23,23 @@ import type { TransportFailureReason, sendBundle } from "./transport.js";
  * ended and no new row has started), and they are not counted as Sender_Operations, so the predicate
  * means "no OTHER Sender_Operation is active".
  *
- * Not in this module yet (task 10.6): shutdown abort restore, `drain` and `finalizeSettlement`.
+ * Shutdown (design section 7, Requirements 5.16 to 5.18, 14.3, 14.4): `stopScheduling`, `drain` and
+ * `finalizeSettlement` are three separate steps driven by the Shutdown_Coordinator. The loop owns an
+ * internal Shutdown_Signal (an AbortController created with the loop and passed to the transport as
+ * `shutdownSignal`) but no shutdown timer: `drain(timeoutMs)` only uses the budget it is given.
+ *
+ * What "active" means. `isActive()` is true only inside a transport call or a Settlement, so it is false
+ * between operations while a pass is still running (between rows, in the microtask gaps after a send
+ * returns, and around the synchronous steps of a pass). Shutdown therefore tracks the WHOLE pass promise
+ * (`currentPass`) as well: `drain` waits for it and `finalizeSettlement` refuses while it exists.
+ *
+ * Stop semantics. `stopScheduling` is permanent. Steps 1, 2, 2b and `listPendingOutgoing` of a pass run
+ * synchronously inside the `runPass()` call, so they are never half-done when a stop arrives: by the time
+ * anyone can call `stopScheduling` they have finished. A stop can only land in step 3 (during a send, or
+ * between the awaits of a row). The row being processed finishes: its outcome is recorded and settled, a
+ * Settlement already in progress is never interrupted, and storage calls are never aborted. No further row
+ * and no further `in_flight` update starts. After a stop `runPass()` does not start a pass (it returns the
+ * running pass if one exists), so no Settlement retry or recovery step runs in a later pass either.
  *
  * `done` means hop-level receipt only. No Destination_Receipt exists in this phase.
  * Logs carry `messageId`, node ids, states, counts and reasons. They never carry a Bundle payload.
@@ -73,6 +89,24 @@ export function classifyFailure(input: FailureInput): OutgoingStatePatch {
     return { state: "failed", attemptCount };
   }
   return { state: "pending", attemptCount, nextAttemptAt: input.now + backoffDelay(attemptCount, input.config) };
+}
+
+/** Result of `drain` (design section 7). */
+export interface DrainResult {
+  /** True when the caller's budget expired while a send was in progress and the Shutdown_Signal was fired. */
+  forcedAbort: boolean;
+}
+
+/** Result of `finalizeSettlement` (design section 7). */
+export interface FinalizeResult {
+  /** True when called while a pass or a Sender_Operation was still running: nothing was done. */
+  refused: boolean;
+  /** Ledger_Entries still unsettled after the final retry (protected entries included). */
+  unsettledEntries: number;
+  /** Whether `recoverInFlight` was called (through the guard) during the final step. */
+  recoveryRan: boolean;
+  /** Any Node_Storage error during the final step. */
+  storageError: boolean;
 }
 
 export interface SenderLoopDeps {
@@ -139,6 +173,14 @@ export class SenderLoop {
   private schedulingStopped = false;
   private recoveryDeferred = false;
   private activeOperations = 0;
+  /** Transport calls in progress (a subset of `activeOperations`). */
+  private sendsInProgress = 0;
+  /** The Shutdown_Signal: fired only by `drain` when the caller's budget expires. */
+  private readonly shutdownController = new AbortController();
+  /** Monotonic counters, compared before and after the final step or a drain. */
+  private storageErrors = 0;
+  private recoveriesRan = 0;
+  private abortedSends = 0;
   private readonly failureContexts = new Map<MessageId, FailureContext>();
 
   constructor(deps: SenderLoopDeps) {
@@ -156,7 +198,10 @@ export class SenderLoop {
     this.arm(0);
   }
 
-  /** Clears the timer and sets the scheduling-stopped flag. Does not wait for or abort active work. */
+  /**
+   * Clears the timer and sets the scheduling-stopped flag, permanently. Synchronous and idempotent. Does not
+   * wait for or abort active work: the row being processed finishes, no further row starts (Requirement 14.1).
+   */
   stopScheduling(): void {
     this.schedulingStopped = true;
     if (this.timer !== undefined) {
@@ -226,6 +271,8 @@ export class SenderLoop {
    */
   runPass(): Promise<void> {
     if (this.currentPass !== undefined) return this.currentPass;
+    // After a stop no pass starts: no storage call and no transport call (Requirement 14.1).
+    if (this.schedulingStopped) return Promise.resolve();
     const pass: Promise<void> = this.doPass()
       .catch((error: unknown) => {
         this.deps.log.error("sender pass failed unexpectedly", { errorName: errorName(error) });
@@ -235,6 +282,89 @@ export class SenderLoop {
       });
     this.currentPass = pass;
     return pass;
+  }
+
+  // ---------------------------------------------------------------------------------------------
+  // Shutdown
+
+  /**
+   * Waits for the running pass, and with it every Sender_Operation, to end. Call `stopScheduling()` first
+   * (the Shutdown_Coordinator does), otherwise the pass may keep starting rows until it runs out of them.
+   *
+   * `timeoutMs` is the remaining budget supplied by the caller. The loop owns no shutdown timer of its own
+   * (this one only carries the caller's budget). When it elapses while the pass is still running, the
+   * Shutdown_Signal is fired and the aborted send is awaited; nothing else is interrupted, and a
+   * Settlement in progress is synchronous and always completes. `timeoutMs <= 0` fires the signal at once
+   * when a pass is running. A drain that finishes in time never fires the signal. Safe to call repeatedly.
+   *
+   * `forcedAbort` is true when the signal was fired while a transport call was in progress, or when a send
+   * of this pass then ended as `aborted_by_shutdown`.
+   */
+  async drain(timeoutMs: number): Promise<DrainResult> {
+    if (this.currentPass === undefined) return { forcedAbort: false };
+
+    const abortedBefore = this.abortedSends;
+    let sendWasActive = false;
+    const fire = (): void => {
+      if (this.currentPass === undefined) return;
+      sendWasActive = this.sendsInProgress > 0;
+      this.shutdownController.abort();
+    };
+
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    if (timeoutMs <= 0) fire();
+    else timer = setTimeout(fire, timeoutMs);
+    try {
+      // `isActive()` is false between operations, so the pass promise is what is awaited.
+      while (this.currentPass !== undefined) await this.currentPass;
+    } finally {
+      if (timer !== undefined) clearTimeout(timer);
+    }
+    return { forcedAbort: sendWasActive || this.abortedSends > abortedBefore };
+  }
+
+  /**
+   * Final shutdown step, valid after `drain` resolved. Synchronous because every Node_Storage call is.
+   *
+   * Refuses (`refused: true`, no storage call) while a pass or a Sender_Operation is still running, so it can
+   * never race a storage write of the pass. Otherwise: one Settlement retry (every failed attempt counts one
+   * unsettled pass and logs at error level, as in any pass), then `safeRecoveryStep(true)` with the pass gate
+   * lifted. That step calls the guard only now, with `() => isActive()`, and the guard still refuses while a
+   * protected entry exists. An empty or fully settled ledger still reaches the guard (decision table row 10),
+   * which restores a row left `in_flight` by a failed targeted restore. A protected entry is never retired,
+   * resent or recovered here.
+   *
+   * Marks the loop stopped for good (no timer, no pass can start afterwards), so the loop touches no storage
+   * after this returns. Never throws. Repeated calls are safe; each repeats the retry and the guarded step.
+   */
+  finalizeSettlement(): FinalizeResult {
+    const { ledger, log } = this.deps;
+    this.stopScheduling();
+    if (this.currentPass !== undefined || this.isActive()) {
+      return { refused: true, unsettledEntries: ledger.unsettledEntries().length, recoveryRan: false, storageError: false };
+    }
+
+    const errorsBefore = this.storageErrors;
+    const recoveriesBefore = this.recoveriesRan;
+    let threw = false;
+    try {
+      this.retrySettlement();
+    } catch (error) {
+      threw = true;
+      log.error("final settlement retry threw", { errorName: errorName(error) });
+    }
+    try {
+      this.safeRecoveryStep(true);
+    } catch (error) {
+      threw = true;
+      log.error("final safe recovery step threw", { errorName: errorName(error) });
+    }
+    return {
+      refused: false,
+      unsettledEntries: ledger.unsettledEntries().length,
+      recoveryRan: this.recoveriesRan > recoveriesBefore,
+      storageError: threw || this.storageErrors > errorsBefore,
+    };
   }
 
   // ---------------------------------------------------------------------------------------------
@@ -328,10 +458,16 @@ export class SenderLoop {
         return true;
       }
       if (result.kind === "aborted_by_shutdown") {
-        // Classification only (Requirement 5.16): no attempt counted, no backoff, no ledger entry,
-        // `messageId` logged only, and no further row in this pass. The targeted restore to `pending`
-        // (Requirement 5.17) is added in task 10.6, so the row stays in_flight for now.
+        // Not a failure (Requirement 5.16): no attempt counted, no backoff, no ledger entry, `messageId`
+        // logged only, and no further row in this pass.
+        this.abortedSends += 1;
         log.info("send aborted by shutdown", { messageId });
+        // One best-effort targeted restore (Requirement 5.17): only `state` is written, so `attemptCount`
+        // and `nextAttemptAt` stay as they are. It happens immediately, not in finalize. If it fails or
+        // throws, `updateRow` logs `messageId` and the error kind, the row stays `in_flight`, and nothing is
+        // retried here: `finalizeSettlement` restores it through the guard when no protected entry exists,
+        // otherwise the next start does. Never a blind global recovery.
+        this.active(() => this.updateRow(messageId, { state: "pending" }, "restore after shutdown abort"));
         return false;
       }
       this.recordFailure(row, result.kind, result.reason);
@@ -349,9 +485,14 @@ export class SenderLoop {
     neighborNodeId: NodeId,
   ): Promise<Awaited<ReturnType<typeof sendBundle>>> {
     this.activeOperations += 1;
+    this.sendsInProgress += 1;
     try {
-      return await this.deps.transport(bundle, url, neighborNodeId, { timeoutMs: this.deps.config.sendTimeoutMs });
+      return await this.deps.transport(bundle, url, neighborNodeId, {
+        timeoutMs: this.deps.config.sendTimeoutMs,
+        shutdownSignal: this.shutdownController.signal,
+      });
     } finally {
+      this.sendsInProgress -= 1;
       this.activeOperations -= 1;
     }
   }
@@ -465,11 +606,13 @@ export class SenderLoop {
         result = storage.updateOutgoingState(messageId, { ...outcome.patch });
       }
       if (!result.ok) {
+        this.storageErrors += 1;
         log.warn("settlement operation failed", { messageId, operation: op, kind: result.error.kind });
         return false;
       }
       return true;
     } catch (error) {
+      this.storageErrors += 1;
       log.error("settlement operation threw", { messageId, operation: op, errorName: errorName(error) });
       return false;
     }
@@ -517,6 +660,7 @@ export class SenderLoop {
 
     const before = storage.listOutgoing();
     if (!before.ok) {
+      this.storageErrors += 1;
       log.warn("safe recovery: listOutgoing failed", { step: "safe_recovery", kind: before.error.kind });
       return; // row 6
     }
@@ -553,6 +697,7 @@ export class SenderLoop {
 
     const after = storage.listOutgoing();
     if (!after.ok) {
+      this.storageErrors += 1;
       log.warn("safe recovery: listOutgoing after recovery failed", { step: "safe_recovery", kind: after.error.kind });
       return; // row 6: every entry is retained, step 3 keeps skipping their messageIds
     }
@@ -586,8 +731,10 @@ export class SenderLoop {
     const result = guardedRecoverInFlight(storage, ledger, clock, log, () => this.isActive());
     if (result.ran) {
       this.recoveryDeferred = false;
+      this.recoveriesRan += 1;
       return result;
     }
+    if (result.reason === "scan_error" || result.reason === "recover_error") this.storageErrors += 1;
     const errorKind = typeof result.error === "string" ? result.error : result.error?.kind;
     log.warn("recovery did not run", {
       step: origin,
@@ -608,6 +755,7 @@ export class SenderLoop {
     try {
       const stored = storage.getDeliveryReceipts(entry.messageId);
       if (!stored.ok) {
+        this.storageErrors += 1;
         log.warn("receipt probe failed; entry treated as protected for this pass", {
           messageId: entry.messageId,
           kind: stored.error.kind,
@@ -622,6 +770,7 @@ export class SenderLoop {
       }
       return false;
     } catch (error) {
+      this.storageErrors += 1;
       log.error("receipt probe threw; entry treated as protected for this pass", {
         messageId: entry.messageId,
         errorName: errorName(error),
@@ -654,11 +803,13 @@ export class SenderLoop {
     try {
       const result = this.deps.storage.updateOutgoingState(messageId, patch);
       if (!result.ok) {
+        this.storageErrors += 1;
         this.deps.log.warn("updateOutgoingState failed", { messageId, step: what, kind: result.error.kind });
         return false;
       }
       return true;
     } catch (error) {
+      this.storageErrors += 1;
       this.deps.log.error("updateOutgoingState threw", { messageId, step: what, errorName: errorName(error) });
       return false;
     }

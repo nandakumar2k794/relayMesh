@@ -39,6 +39,12 @@ export interface FailingStorage {
   /** Replace the result of selected calls without touching the real storage. */
   override(method: StorageMethodName, rule: OverrideRule): void;
   clearRules(): void;
+  /**
+   * Run `hook` synchronously at the start of the Nth (1-based) call of `method`, before the call is logged or
+   * executed. Storage is synchronous, so a hook is the way to act (call `drain`, `isActive`, ...) at a
+   * precise point inside a running pass.
+   */
+  onCall(method: StorageMethodName, n: number, hook: () => void): void;
   /** Number of calls made so far for `method` (failed and overridden calls included). */
   callCount(method: StorageMethodName): number;
   /** Ordered log of all intercepted calls. */
@@ -59,11 +65,13 @@ export function createFailingStorage(real: Storage): FailingStorage {
   const failRules = new Map<StorageMethodName, FailureRule>();
   const overrides = new Map<StorageMethodName, OverrideRule>();
   const log: CallLogEntry[] = [];
+  const hooks: Array<{ method: StorageMethodName; n: number; hook: () => void }> = [];
 
   const intercept = (method: StorageMethodName, original: (...args: unknown[]) => unknown) =>
     (...args: unknown[]): unknown => {
       const call = (counts.get(method) ?? 0) + 1;
       counts.set(method, call);
+      for (const h of hooks) if (h.method === method && h.n === call) h.hook();
 
       const override = overrides.get(method);
       if (override !== undefined && override.calls.includes(call)) {
@@ -110,6 +118,9 @@ export function createFailingStorage(real: Storage): FailingStorage {
     clearRules() {
       failRules.clear();
       overrides.clear();
+    },
+    onCall(method, n, hook) {
+      hooks.push({ method, n, hook });
     },
     callCount: (method) => counts.get(method) ?? 0,
     log,

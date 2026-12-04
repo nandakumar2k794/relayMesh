@@ -179,8 +179,8 @@ describe("failure classification and backoff", () => {
 
     await h.loop.runPass();
 
-    // Targeted restore to pending is task 10.6; here the row stays in_flight.
-    expect(h.row(first)).toEqual({ ...before, state: "in_flight" });
+    // Task 10.6: the targeted restore returns the row to pending, attemptCount and nextAttemptAt unchanged.
+    expect(h.row(first)).toEqual(before);
     expect(h.row(second).state).toBe("pending");
     expect(h.callsFor(second)).toEqual([]);
     expect(h.ledger.entries()).toEqual([]);

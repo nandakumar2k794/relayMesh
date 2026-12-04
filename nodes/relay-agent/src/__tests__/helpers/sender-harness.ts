@@ -35,6 +35,8 @@ export interface TransportCall {
   readonly bundle: Bundle;
   readonly url: string;
   readonly neighborNodeId: NodeId;
+  /** Options the loop passed to the transport (timeout and `shutdownSignal`). */
+  readonly opts?: Parameters<typeof sendBundle>[3];
 }
 
 export type TransportBehavior = (call: TransportCall) => TransportResult | Promise<TransportResult>;
@@ -88,8 +90,8 @@ export async function createSenderHarness(options: SenderHarnessOptions = {}): P
   const calls: TransportCall[] = [];
   let behavior: TransportBehavior = (call) => okFrom(call);
 
-  const transport: typeof sendBundle = async (bundle, url, neighborNodeId) => {
-    const call: TransportCall = { bundle, url, neighborNodeId };
+  const transport: typeof sendBundle = async (bundle, url, neighborNodeId, opts) => {
+    const call: TransportCall = { bundle, url, neighborNodeId, opts };
     calls.push(call);
     return behavior(call);
   };
