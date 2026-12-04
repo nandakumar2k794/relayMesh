@@ -285,7 +285,7 @@ Package commands used by checkpoints (real script names from the repository):
     - Depends on: 8.1
     - _Requirements: 12.2, 12.3, 12.5, 12.17_
 
-- [ ] 9. Recovery_Module: reconstruction and guarded recovery
+- [x] 9. Recovery_Module: reconstruction and guarded recovery
   - [x] 9.1 **[USES listOutgoing]** Implement `reconstructProtectedEntries` in `recovery.ts`
     - Read-only scan: `listOutgoing()`, keep `in_flight` rows, skip rows that already have a ledger entry (counting existing protected entries), `getDeliveryReceipts(messageId)` per row, first receipt that passes `validateDeliveryReceipt` with `receiptType` `hop`, matching `messageId` and `issuingNodeId` equal to the row's `nextHopNodeId` creates a success entry with `receiptPersistence` `completed`, `historyPersistence` and `stateUpdate` `pending`
     - Unusable receipts (wrong type, wrong issuer, wrong `messageId`, failed validation) leave the row unprotected and log `messageId` at warn level
@@ -312,7 +312,7 @@ Package commands used by checkpoints (real script names from the repository):
     - Depends on: 9.1, 3.3
     - _Requirements: 16.2, 16.3, 16.10, 16.12, 10.29, 10.31_
 
-  - [ ] 9.4 Write guarded-recovery tests
+  - [x] 9.4 Write guarded-recovery tests
     - File: `src/__tests__/recovery-guarded.test.ts`
     - `recoverInFlight` is never called while any protected entry exists, including an entry present in storage only (empty ledger) and an entry already in the ledger
     - `isSenderActive` returning true yields `{ ran: false, reason: "sender_active" }` with zero storage calls (recording double: no `listOutgoing`, `getDeliveryReceipts` or `recoverInFlight`), even when no protected entry exists; `isSenderActive` returning false proceeds to the scan

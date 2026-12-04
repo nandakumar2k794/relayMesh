@@ -12,7 +12,7 @@ import {
   type Storage,
 } from "@relaymesh/core";
 import { OutcomeLedger } from "../outcome-ledger.js";
-import { guardedRecoverInFlight } from "../recovery.js";
+import { guardedRecoverInFlight, reconstructProtectedEntries } from "../recovery.js";
 import { fakeNodeId, makeBundle, makeReceipt } from "./helpers/bundles.js";
 import { createFailingStorage, type FailingStorage } from "./helpers/failing-storage.js";
 import { createManualClock } from "./helpers/manual-clock.js";
@@ -311,5 +311,118 @@ describe("single call site of recoverInFlight", () => {
     const withCall = files.filter((f) => calls(f) > 0);
     expect(withCall.map((f) => f.replace(/\\/g, "/").split("/").pop())).toEqual(["recovery.ts"]);
     expect(calls(join(srcDir, "recovery.ts"))).toBe(1);
+  });
+});
+
+describe("guardedRecoverInFlight additional guard behavior", () => {
+  it("blocks on a ledger-only protected entry (no stored receipt, no scan finding) and calls no write", () => {
+    const b = row("in_flight");
+    createProtected(b);
+    fs.resetCounts();
+
+    expect(run()).toEqual({ ran: false, reason: "protected_entries" });
+    expect(fs.callCount("recoverInFlight")).toBe(0);
+    expect(stateOf(b).state).toBe("in_flight");
+  });
+
+  it("preserves a protected entry's completed operations and unsettledPasses across blocked and sender_active calls", () => {
+    const b = row("in_flight");
+    store(makeReceipt({ messageId: b.messageId, issuingNodeId: PEER_B }));
+    createProtected(b);
+    ledger.markOpCompleted(b.messageId, "historyPersistence");
+    ledger.recordUnsettledPass(b.messageId);
+    ledger.recordUnsettledPass(b.messageId);
+    ledger.recordUnsettledPass(b.messageId);
+    const before = ledger.entries();
+    expect(before[0]?.unsettledPasses).toBe(3);
+
+    expect(run()).toEqual({ ran: false, reason: "protected_entries" });
+    expect(run(() => true)).toEqual({ ran: false, reason: "sender_active" });
+
+    expect(ledger.entries()).toEqual(before);
+    expect(fs.callCount("recoverInFlight")).toBe(0);
+  });
+
+  it("does not retire or alter an unprotected ledger entry when recovery runs", () => {
+    const b = row("in_flight");
+    ledger.create({
+      messageId: b.messageId,
+      outcome: { kind: "failure", patch: { state: "pending", attemptCount: 3, nextAttemptAt: 999 } },
+      ops: { stateUpdate: "pending" },
+    });
+    ledger.recordUnsettledPass(b.messageId);
+    const before = ledger.entries();
+
+    expect(run()).toEqual({ ran: true, recovered: 1 });
+    expect(ledger.entries()).toEqual(before);
+  });
+
+  it("recovered equals the number of in_flight rows reset; pending, done and failed rows are untouched", () => {
+    const pending = row("pending");
+    const done = row("done");
+    const failed = row("failed");
+    const a = row("in_flight");
+    const c = row("in_flight");
+    const beforeOthers = [pending, done, failed].map((x) => stateOf(x));
+
+    expect(run()).toEqual({ ran: true, recovered: 2 });
+    expect([pending, done, failed].map((x) => stateOf(x))).toEqual(beforeOthers);
+    expect(stateOf(a)).toMatchObject({ state: "pending", attemptCount: 2, nextAttemptAt: 777 });
+    expect(stateOf(c)).toMatchObject({ state: "pending", attemptCount: 2, nextAttemptAt: 777 });
+  });
+
+  it("after a successful call a second call recovers 0 and a protected-entry scan finds nothing", () => {
+    row("in_flight");
+    row("in_flight");
+    expect(run()).toEqual({ ran: true, recovered: 2 });
+
+    const scan = reconstructProtectedEntries(real, ledger, clock.now, logger);
+    expect(scan).toEqual({ ok: true, value: { protectedCreated: 0, protectedTotal: 0, unprotectedInFlight: 0 } });
+    expect(run()).toEqual({ ran: true, recovered: 0 });
+  });
+
+  it("reports scan_error without throwing when the scan itself throws", () => {
+    row("in_flight");
+    fs.override("listOutgoing", { calls: [1], result: undefined });
+
+    expect(run()).toEqual({ ran: false, reason: "scan_error" });
+    expect(fs.callCount("recoverInFlight")).toBe(0);
+  });
+
+  it("makes no write while the scan fails", () => {
+    row("in_flight");
+    fs.fail("listOutgoing", { always: true });
+    run();
+    expect(fs.methodOrder()).toEqual(["listOutgoing"]);
+  });
+
+  it("logs reason and counts only: warn when blocked, info with the recovered count on success", () => {
+    const prot = row("in_flight");
+    store(makeReceipt({ messageId: prot.messageId, issuingNodeId: PEER_B }));
+    run();
+    const blocked = logger.records.filter((r) => r.message.startsWith("guarded recovery"));
+    expect(blocked).toHaveLength(1);
+    expect(blocked[0]?.level).toBe("warn");
+    expect(blocked[0]?.fields).toEqual({ reason: "protected_entries", protectedTotal: 1, protectedCreated: 1 });
+
+    logger.clear();
+    run(() => true);
+    expect(logger.records).toHaveLength(1);
+    expect(logger.records[0]?.level).toBe("warn");
+    expect(logger.records[0]?.fields).toEqual({ reason: "sender_active" });
+  });
+
+  it("logs the recovered count at info level on success and the error kind at warn level on failure", () => {
+    row("in_flight");
+    run();
+    expect(logger.at("info").map((r) => r.fields)).toEqual([{ recovered: 1 }]);
+    expect(logger.at("warn")).toEqual([]);
+
+    logger.clear();
+    fs.fail("recoverInFlight", { always: true, error: { kind: "io", path: "x", cause: "SECRET-CAUSE" } });
+    run();
+    expect(logger.at("warn").map((r) => r.fields)).toEqual([{ reason: "recover_error", kind: "io" }]);
+    expect(logger.contains("SECRET-CAUSE")).toBe(false);
+    expect(logger.contains(SECRET_PAYLOAD)).toBe(false);
   });
 });

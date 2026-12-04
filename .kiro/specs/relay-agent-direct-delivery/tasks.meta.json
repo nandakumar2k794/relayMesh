@@ -337,6 +337,25 @@
         "chatSessionId": "sess_42aa94fd-6028-4719-bd5c-fbcdf7d49d83",
         "timestamp": 1796389211800
       }
+    ],
+    "9.4 Write guarded-recovery tests": [
+      {
+        "executionId": "04119a59-dd9b-410e-8a49-1cd96c46b2d3",
+        "chatSessionId": "sess_42aa94fd-6028-4719-bd5c-fbcdf7d49d83",
+        "timestamp": 1796389360349
+      },
+      {
+        "executionId": "04119a59-dd9b-410e-8a49-1cd96c46b2d3",
+        "chatSessionId": "sess_42aa94fd-6028-4719-bd5c-fbcdf7d49d83",
+        "timestamp": 1796389497286
+      }
+    ],
+    "9. Recovery_Module: reconstruction and guarded recovery": [
+      {
+        "executionId": "04119a59-dd9b-410e-8a49-1cd96c46b2d3",
+        "chatSessionId": "sess_42aa94fd-6028-4719-bd5c-fbcdf7d49d83",
+        "timestamp": 1796389497367
+      }
     ]
   }
 }
