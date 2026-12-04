@@ -186,7 +186,7 @@ Package commands used by checkpoints (real script names from the repository):
     - Design: section 4
     - _Requirements: 4.1, 4.2, 4.3, 4.4, 4.5, 4.6, 4.7, 4.8, 4.9, 4.10, 4.11, 4.12, 4.13, 4.14, 4.15, 4.16, 4.17, 7.10, 8.1, 13.1, 13.2, 13.3, 13.4, 13.5, 13.6, 13.7, 13.11, 13.12, 13.13_
 
-  - [ ] 5.3 **[USES listOutgoing]** Implement `status.ts`
+  - [x] 5.3 **[USES listOutgoing]** Implement `status.ts`
     - `buildStatus(storage, neighbors, localNodeId)`: exactly one `listOutgoing()` call, counts tallied by `state`, `queues.incoming.pending` from `listPendingIncoming`, receipts per outgoing row from `getDeliveryReceipts` labelled by `receiptType`; never reads the Outcome_Ledger; no "delivered" wording for hop receipts; no key material; any storage error returns `{ ok: false, code: "storage_error" }`
     - Depends on: 2, 3.2
     - Design: section 8
