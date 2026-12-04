@@ -184,6 +184,18 @@
         "chatSessionId": "sess_42aa94fd-6028-4719-bd5c-fbcdf7d49d83",
         "timestamp": 1796384881563
       }
+    ],
+    "8.1 Implement `outcome-ledger.ts`": [
+      {
+        "executionId": "16f3ff17-4745-4a04-962c-6bb4d2208d3f",
+        "chatSessionId": "sess_42aa94fd-6028-4719-bd5c-fbcdf7d49d83",
+        "timestamp": 1796385124578
+      },
+      {
+        "executionId": "16f3ff17-4745-4a04-962c-6bb4d2208d3f",
+        "chatSessionId": "sess_42aa94fd-6028-4719-bd5c-fbcdf7d49d83",
+        "timestamp": 1796385314224
+      }
     ]
   }
 }

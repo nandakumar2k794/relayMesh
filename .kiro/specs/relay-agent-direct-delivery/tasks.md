@@ -270,7 +270,7 @@ Package commands used by checkpoints (real script names from the repository):
   - Ensure all tests pass, ask the user if questions arise.
 
 - [ ] 8. Outcome_Ledger
-  - [ ] 8.1 Implement `outcome-ledger.ts`
+  - [x] 8.1 Implement `outcome-ledger.ts`
     - `LedgerEntry` and `OutcomeLedger` with `create`, `get`, `entries`, `retire`, `markOpCompleted`, `isUnsettled`, `isProtected`, `hasProtected`
     - Success entry ops: `receiptPersistence`, `historyPersistence`, `stateUpdate`; failure entry ops: `stateUpdate` only; entry outcome (receipt or failure patch) is fixed at `create` and never recomputed; `unsettledPasses` counter
     - Protected means unsettled success entry with `receiptPersistence` `completed`; it never becomes unprotected
