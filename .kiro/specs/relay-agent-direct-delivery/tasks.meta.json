@@ -426,6 +426,157 @@
         "chatSessionId": "sess_42aa94fd-6028-4719-bd5c-fbcdf7d49d83",
         "timestamp": 1796395546356
       }
+    ],
+    "10.6 Add shutdown-abort handling, `drain` and `finalizeSettlement` to `sender-loop.ts`": [
+      {
+        "executionId": "00e353a8-2e34-483d-85c1-633c5d85a2a2",
+        "chatSessionId": "sess_42aa94fd-6028-4719-bd5c-fbcdf7d49d83",
+        "timestamp": 1796395794346
+      },
+      {
+        "executionId": "00e353a8-2e34-483d-85c1-633c5d85a2a2",
+        "chatSessionId": "sess_42aa94fd-6028-4719-bd5c-fbcdf7d49d83",
+        "timestamp": 1796396423802
+      }
+    ],
+    "10.7 Write shutdown-abort and finalize tests": [
+      {
+        "executionId": "680f8177-e7e4-4c74-8711-fa43d3f04318",
+        "chatSessionId": "sess_42aa94fd-6028-4719-bd5c-fbcdf7d49d83",
+        "timestamp": 1796396536820
+      },
+      {
+        "executionId": "680f8177-e7e4-4c74-8711-fa43d3f04318",
+        "chatSessionId": "sess_42aa94fd-6028-4719-bd5c-fbcdf7d49d83",
+        "timestamp": 1796396902081
+      }
+    ],
+    "10. Sender_Loop": [
+      {
+        "executionId": "680f8177-e7e4-4c74-8711-fa43d3f04318",
+        "chatSessionId": "sess_42aa94fd-6028-4719-bd5c-fbcdf7d49d83",
+        "timestamp": 1796396902247
+      }
+    ],
+    "12.1 Implement `shutdown.ts`": [
+      {
+        "executionId": "e1c8daaf-5da1-4da2-b26c-67b7f76f0db8",
+        "chatSessionId": "sess_42aa94fd-6028-4719-bd5c-fbcdf7d49d83",
+        "timestamp": 1796397109030
+      },
+      {
+        "executionId": "e1c8daaf-5da1-4da2-b26c-67b7f76f0db8",
+        "chatSessionId": "sess_42aa94fd-6028-4719-bd5c-fbcdf7d49d83",
+        "timestamp": 1796397482385
+      }
+    ],
+    "11. Checkpoint - Sender_Loop, ledger and recovery are verified": [
+      {
+        "executionId": "e88e3221-933b-467d-80cf-86f2d8827780",
+        "chatSessionId": "sess_42aa94fd-6028-4719-bd5c-fbcdf7d49d83",
+        "timestamp": 1796397592139
+      },
+      {
+        "executionId": "e88e3221-933b-467d-80cf-86f2d8827780",
+        "chatSessionId": "sess_42aa94fd-6028-4719-bd5c-fbcdf7d49d83",
+        "timestamp": 1796397904163
+      }
+    ],
+    "12.2 Write shutdown coordinator tests": [
+      {
+        "executionId": "4778e9e0-65f4-4917-95ff-03d11a424dcf",
+        "chatSessionId": "sess_42aa94fd-6028-4719-bd5c-fbcdf7d49d83",
+        "timestamp": 1796397967316
+      },
+      {
+        "executionId": "4778e9e0-65f4-4917-95ff-03d11a424dcf",
+        "chatSessionId": "sess_42aa94fd-6028-4719-bd5c-fbcdf7d49d83",
+        "timestamp": 1796398222644
+      }
+    ],
+    "12. Shutdown Coordinator": [
+      {
+        "executionId": "4778e9e0-65f4-4917-95ff-03d11a424dcf",
+        "chatSessionId": "sess_42aa94fd-6028-4719-bd5c-fbcdf7d49d83",
+        "timestamp": 1796398222904
+      }
+    ],
+    "13.1 **[USES listOutgoing]** Implement `runStartupRecovery` in `recovery.ts`": [
+      {
+        "executionId": "b87d6b06-2661-4163-886a-903be2e96369",
+        "chatSessionId": "sess_42aa94fd-6028-4719-bd5c-fbcdf7d49d83",
+        "timestamp": 1796398320651
+      },
+      {
+        "executionId": "b87d6b06-2661-4163-886a-903be2e96369",
+        "chatSessionId": "sess_42aa94fd-6028-4719-bd5c-fbcdf7d49d83",
+        "timestamp": 1796398648655
+      }
+    ],
+    "13.2 Implement `app.ts`": [
+      {
+        "executionId": "2b0ca0bf-ccbd-47dc-abdd-118e85535ba5",
+        "chatSessionId": "sess_42aa94fd-6028-4719-bd5c-fbcdf7d49d83",
+        "timestamp": 1796398735528
+      },
+      {
+        "executionId": "2b0ca0bf-ccbd-47dc-abdd-118e85535ba5",
+        "chatSessionId": "sess_42aa94fd-6028-4719-bd5c-fbcdf7d49d83",
+        "timestamp": 1796399511415
+      },
+      {
+        "executionId": "b02c421a-0b0b-4972-bffc-f00e7918687c",
+        "chatSessionId": "sess_42aa94fd-6028-4719-bd5c-fbcdf7d49d83",
+        "timestamp": 1796399601467
+      },
+      {
+        "executionId": "b02c421a-0b0b-4972-bffc-f00e7918687c",
+        "chatSessionId": "sess_42aa94fd-6028-4719-bd5c-fbcdf7d49d83",
+        "timestamp": 1796399872620
+      }
+    ],
+    "13.3 Implement `index.ts` CLI entry": [
+      {
+        "executionId": "4aba15b3-062a-4266-b356-84c17ddb3e7d",
+        "chatSessionId": "sess_42aa94fd-6028-4719-bd5c-fbcdf7d49d83",
+        "timestamp": 1796399985786
+      },
+      {
+        "executionId": "4aba15b3-062a-4266-b356-84c17ddb3e7d",
+        "chatSessionId": "sess_42aa94fd-6028-4719-bd5c-fbcdf7d49d83",
+        "timestamp": 1796401349889
+      }
+    ],
+    "13.4 Write startup sequence tests": [
+      {
+        "executionId": "3c4bef1a-549b-42be-94fd-5ba0d5d3cc35",
+        "chatSessionId": "sess_42aa94fd-6028-4719-bd5c-fbcdf7d49d83",
+        "timestamp": 1796401559579
+      },
+      {
+        "executionId": "3550572d-d902-4ce6-b88b-df216974f3d0",
+        "chatSessionId": "sess_42aa94fd-6028-4719-bd5c-fbcdf7d49d83",
+        "timestamp": 1796403388166
+      }
+    ],
+    "13.5 Write `stop()` shutdown tests": [
+      {
+        "executionId": "02e928ae-6898-4117-a3d4-8b647af8902f",
+        "chatSessionId": "sess_42aa94fd-6028-4719-bd5c-fbcdf7d49d83",
+        "timestamp": 1796403458593
+      },
+      {
+        "executionId": "02e928ae-6898-4117-a3d4-8b647af8902f",
+        "chatSessionId": "sess_42aa94fd-6028-4719-bd5c-fbcdf7d49d83",
+        "timestamp": 1796404052842
+      }
+    ],
+    "13. Startup sequence, application composition and CLI entry": [
+      {
+        "executionId": "02e928ae-6898-4117-a3d4-8b647af8902f",
+        "chatSessionId": "sess_42aa94fd-6028-4719-bd5c-fbcdf7d49d83",
+        "timestamp": 1796404052936
+      }
     ]
   }
 }

@@ -137,9 +137,12 @@ describe("timeout, abort and network failures", () => {
   it("first cause wins: a timeout before shutdown stays a timeout", async () => {
     const s = await stub({ hang: true });
     const shutdown = new AbortController();
-    const pending = send(s.url, { timeoutMs: 30, shutdownSignal: shutdown.signal });
-    await s.waitForRequests(1);
-    expect(await pending).toMatchObject({ reason: "timeout" });
+    // The Send_Timeout timer starts before the connection is made, so a tight timeout can fire before the stub
+    // sees the request; waiting for that request would then hang. The timeout is generous and the test awaits
+    // only the outcome: the shutdown abort strictly follows the timeout because it happens after the result.
+    const pending = send(s.url, { timeoutMs: 300, shutdownSignal: shutdown.signal });
+    expect(await pending).toEqual({ ok: false, kind: "temporary", reason: "timeout" });
+    expect(shutdown.signal.aborted).toBe(false);
     shutdown.abort();
   });
 

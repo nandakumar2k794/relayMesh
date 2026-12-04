@@ -103,11 +103,12 @@ These findings come from reading `packages/relaymesh-core/src/index.ts`, `protoc
 2. WHEN both a CLI argument and an environment variable set the same Agent_Config field, THE Relay_Agent SHALL use the CLI argument value.
 3. THE Relay_Agent SHALL apply these defaults for optional settings: `sendTimeoutMs` 5000, `pollIntervalMs` 1000, `backoffBaseMs` 1000, `backoffMaxMs` 60000, `maxAttempts` 8, `shutdownTimeoutMs` 5000.
 4. IF `port`, `dbPath` or `keyFilePath` is missing, or `port` is not an integer from 1 to 65535, or a Neighbor entry has an invalid NodeId (per `validateNodeId`) or a URL that is not `http:` or `https:`, or a Neighbor NodeId equals the Local_Node_Id, or `sendTimeoutMs`, `pollIntervalMs`, `backoffBaseMs`, `maxAttempts` or `shutdownTimeoutMs` is not a positive integer, or `backoffMaxMs` is less than `backoffBaseMs`, THEN THE Relay_Agent SHALL exit with code 1 and print a message that names the invalid setting.
-5. IF `loadIdentity` returns an error for the key file, THEN THE Relay_Agent SHALL exit with code 1 and print the error kind and file path without printing key material.
-6. IF `openStorage` returns an error, THEN THE Relay_Agent SHALL exit with code 1 and print the error kind.
+5. IF `loadIdentity` returns an error for the key file, THEN THE Relay_Agent SHALL exit with code 1 and print only the sanitized error kind (for example `identity: not_found`, `invalid_key_file`, `io` or `key_mismatch`), without printing the key file path, the error reason, the underlying cause or key material.
+6. IF `openStorage` returns an error, THEN THE Relay_Agent SHALL exit with code 1 and print only the error kind, never the database path.
 7. WHEN configuration, identity and storage are valid, THE Relay_Agent SHALL open Node_Storage with `localNodeId` equal to the Local_Node_Id, call `upsertNeighbor` for each configured Neighbor, run startup recovery under Requirement 16, start listening on the configured port, and start the Sender_Loop only after Fastify is listening.
 8. THE Relay_Agent SHALL run with `tsx` from `nodes/relay-agent` through a documented npm script, without a separate build step.
 9. IF `upsertNeighbor` returns an error or the HTTP server fails to listen, THEN THE Relay_Agent SHALL unwind in reverse order of startup: ensure that no Sender_Loop is running (the Sender_Loop is never started before listening succeeds), close Fastify when it was built, close Node_Storage only after confirming that no Sender_Operation is active, exit with code 1 and print the error kind or listen error code.
+10. IF an unexpected error occurs in the process entry point before the Relay_Agent is running, THEN THE Relay_Agent SHALL exit with code 1, and IF an unexpected error occurs during or after shutdown, THEN THE Relay_Agent SHALL exit with code 2.
 
 ### Requirement 2: Local message creation
 

@@ -321,7 +321,7 @@ Package commands used by checkpoints (real script names from the repository):
     - Depends on: 9.2, 3.3
     - _Requirements: 12.11, 16.5, 16.6, 16.8, 16.11, 10.27_
 
-- [ ] 10. Sender_Loop
+- [x] 10. Sender_Loop
   - [x] 10.1 **[USES listOutgoing]** Implement `sender-loop.ts`: pass, settlement and failure classification
     - Pure `backoffDelay(n) = min(backoffBaseMs * 2^(n-1), backoffMaxMs)` and a pure failure classifier (increment `attemptCount` once; `failed` at `maxAttempts` or on permanent failure with `nextAttemptAt` unchanged; otherwise `pending` with `nextAttemptAt = now + backoffDelay`)
     - `SenderLoop` with `start`, `retrySettlement`, `runPass`, `isActive`, `markRecoveryDeferred` (state only in this task), `stopScheduling`; one pass at a time; next pass `pollIntervalMs` after the previous one finishes
@@ -374,7 +374,7 @@ Package commands used by checkpoints (real script names from the repository):
     - Depends on: 10.4, 3.3
     - _Requirements: 5.19, 10.18, 10.25, 10.26, 10.27, 10.30, 12.8, 12.9, 12.10, 12.11, 12.13, 12.14, 12.15, 12.16, 12.17, 12.18, 12.19_
 
-  - [ ] 10.6 Add shutdown-abort handling, `drain` and `finalizeSettlement` to `sender-loop.ts`
+  - [x] 10.6 Add shutdown-abort handling, `drain` and `finalizeSettlement` to `sender-loop.ts`
     - Internal shutdown `AbortSignal` passed to the transport as `shutdownSignal`; `drain(timeoutMs)` waits for the active Sender_Operation, fires the signal only when `timeoutMs` elapses, then waits for the aborted send to return; a Settlement in progress is never interrupted; the loop owns no shutdown timer or `shutdownTimeoutMs`
     - `aborted_by_shutdown` handling: no `attemptCount` increment, no backoff, no ledger entry, no failure count, log `messageId` only, one best-effort `updateOutgoingState(messageId, { state: "pending" })` (row stays `in_flight` if it fails or is skipped), start no further row; a complete valid response received before the abort is settled as success
     - `finalizeSettlement()`: refuses (`refused: true`) while `isActive()`; otherwise one settlement retry, then `safeRecoveryStep(true)` (pass gate lifted); when no entry is unsettled it still calls `guardedRecoverInFlight(storage, ledger, clock, log, () => isActive())` (the guard also refuses with `sender_active` if an operation is active) so a row left `in_flight` by a failed targeted restore or deferred recovery is restored; it never calls `recoverInFlight` while a protected entry remains; returns `unsettledEntries`, `recoveryRan`, `storageError`
@@ -382,7 +382,7 @@ Package commands used by checkpoints (real script names from the repository):
     - Design: section 7 shutdown variant, `drain` and `finalizeSettlement`
     - _Requirements: 5.16, 5.17, 5.18, 14.3, 14.4, 3.12_
 
-  - [ ] 10.7 Write shutdown-abort and finalize tests
+  - [x] 10.7 Write shutdown-abort and finalize tests
     - File: `src/__tests__/sender-shutdown.test.ts`
     - Shutdown_Signal fires while the stub holds the response: row ends `pending` with unchanged `attemptCount` and `nextAttemptAt`, no ledger entry, no failure logged, no further row started in that pass
     - Targeted restore failing (failing-storage double): row stays `in_flight`, and `finalizeSettlement` restores it via guarded recovery when no protected entry exists; with a protected entry it stays `in_flight` and `recoverInFlight` is not called
@@ -415,12 +415,12 @@ Package commands used by checkpoints (real script names from the repository):
     - Depends on: 10.4
     - **Validates: Requirements 10.18, 10.26, 10.27, 10.38, 12.7, 12.8, 12.9, 12.10, 12.11, 12.13, 12.17, 12.18, 12.19**
 
-- [ ] 11. Checkpoint - Sender_Loop, ledger and recovery are verified
+- [x] 11. Checkpoint - Sender_Loop, ledger and recovery are verified
   - Run `pnpm --filter @relaymesh/relay-agent typecheck` and `pnpm --filter @relaymesh/relay-agent test`
   - Ensure all tests pass, ask the user if questions arise.
 
-- [ ] 12. Shutdown Coordinator
-  - [ ] 12.1 Implement `shutdown.ts`
+- [x] 12. Shutdown Coordinator
+  - [x] 12.1 Implement `shutdown.ts`
     - `createShutdownCoordinator({ fastify, sender, storage, shutdownTimeoutMs, clock, log })` returning `{ shutdown(): Promise<ShutdownResult> }`; idempotent
     - Fixed order: (1) `sender.stopScheduling()`, (2) `await fastify.close()`, (3) `await sender.drain(remainingMs)` with `remainingMs = max(0, deadline - clock())` and one budget `shutdownTimeoutMs` for steps 2 and 3, (4) `sender.finalizeSettlement()`, (5) `storage.close()` only after `drain` resolved and `isActive()` is false
     - The shutdown deadline starts when shutdown is first requested (the first `shutdown()` call, before step 1), not when `fastify.close()` begins; a repeated call reuses the same deadline. Steps 2 and 3 share that one budget
@@ -432,7 +432,7 @@ Package commands used by checkpoints (real script names from the repository):
     - Design: "Shutdown Coordinator"
     - _Requirements: 14.1, 14.2, 14.3, 14.4, 14.5, 14.6, 14.7, 14.8, 14.10_
 
-  - [ ] 12.2 Write shutdown coordinator tests
+  - [x] 12.2 Write shutdown coordinator tests
     - File: `src/__tests__/shutdown.test.ts`
     - Recording fakes assert the call order `stopScheduling`, `fastify.close`, `drain`, `finalizeSettlement`, `storage.close`
     - `storage.close` is never called while `isActive()` is true or a request handler is running
@@ -444,41 +444,42 @@ Package commands used by checkpoints (real script names from the repository):
     - Depends on: 12.1, 3.3
     - _Requirements: 10.13, 10.33, 14.2, 14.4, 14.5, 14.6, 14.7, 14.8, 14.10_
 
-- [ ] 13. Startup sequence, application composition and CLI entry
-  - [ ] 13.1 **[USES listOutgoing]** Implement `runStartupRecovery` in `recovery.ts`
+- [x] 13. Startup sequence, application composition and CLI entry
+  - [x] 13.1 **[USES listOutgoing]** Implement `runStartupRecovery` in `recovery.ts`
     - Order: `reconstructProtectedEntries`, `sender.retrySettlement()` (no transport call), then if no protected entry remains `recoverInFlight` through `guardedRecoverInFlight(storage, ledger, clock, log, () => false)` (the sender is not started) and log the recovered count, otherwise skip it and call `sender.markRecoveryDeferred()`
     - `listOutgoing` or `getDeliveryReceipts` error returns `{ ok: false }` without any `recoverInFlight` call; `recoverInFlight` error returns `{ ok: false }`
     - Depends on: 10.6, 9.2
     - Design: section 6a `runStartupRecovery`, "Startup sequence"
     - _Requirements: 6.1, 6.4, 16.1, 16.2, 16.3, 16.4, 16.5, 16.6, 16.8, 16.9_
 
-  - [ ] 13.2 Implement `app.ts`
-    - `createApp(config)`: `loadIdentity` (error exits 1 with kind and path, no key material), reject a neighbor equal to the local node id, `openStorage` with `localNodeId`, `upsertNeighbor` per neighbor (error closes storage), build Fastify with routes and error handlers (not listening), construct `SenderLoop` (not started), build the shutdown coordinator
+  - [x] 13.2 Implement `app.ts`
+    - `createApp(config, deps?)` is async and returns `Promise<{ ok: true; app } | { ok: false; error }>` (callers await it): `await loadIdentity` (error exits 1 with the sanitized error kind only, no key path, reason, cause or key material), reject a neighbor equal to the local node id, `openStorage` with `localNodeId`, `upsertNeighbor` per neighbor (error closes storage), build Fastify with routes and error handlers (not listening), construct `SenderLoop` (not started), build the shutdown coordinator
     - `start()`: `runStartupRecovery`, then `fastify.listen`, then `sender.start()` as the very last step; any failure unwinds in reverse order (sender never started, `stopScheduling()` defensively, close Fastify if built, close storage only after `isActive()` is false) and returns an error for exit code 1
-    - `stop()`: delegates to the Shutdown Coordinator, resolves `0 | 2`, usable without a signal
+    - `stop()`: delegates to the Shutdown Coordinator, resolves `0 | 2`, usable without a signal; `lastShutdownResult()` returns the full `{ exitCode, causes }`
     - Depends on: 13.1, 12.1, 6.1, 3.2
     - Design: section 10, "Startup sequence"
     - _Requirements: 1.5, 1.6, 1.7, 1.9, 6.1, 6.4, 14.10, 16.1_
 
-  - [ ] 13.3 Implement `index.ts` CLI entry
-    - Only module touching `process.argv`, `process.env`, `process.exit` and signal handlers: `parseConfig`, print every `ConfigError` and exit 1, `createApp`, `start`, install SIGINT and SIGTERM handlers only after `start()` succeeds; first signal calls `stop()` and exits with its code; a second signal exits 2 immediately
-    - Startup errors print the error kind or listen error code and never key material
+  - [x] 13.3 Implement `index.ts` CLI entry
+    - Only module touching `process.argv`, `process.env`, `process.exit` and signal handlers: `parseConfig`, print every `ConfigError` and exit 1, `await createApp`, `start`, install SIGINT and SIGTERM handlers only after `start()` succeeds; first signal calls `stop()` and exits with its code; a second signal exits 2 immediately
+    - Startup errors print the error kind or listen error code and never key material, key file path, reason or underlying cause
+    - An unexpected error before the agent is running exits 1; an unexpected error during or after shutdown exits 2
     - Confirm `pnpm --filter @relaymesh/relay-agent dev` script works with `tsx` without a build step
     - Depends on: 13.2
-    - _Requirements: 1.4, 1.5, 1.6, 1.8, 14.1, 14.9_
+    - _Requirements: 1.4, 1.5, 1.6, 1.8, 1.10, 14.1, 14.9_
 
-  - [ ] 13.4 Write startup sequence tests
+  - [x] 13.4 Write startup sequence tests
     - File: `src/__tests__/app-startup.test.ts`
     - Recording fakes assert the order `listOutgoing`, `getDeliveryReceipts`, reconstruction, settlement retry, `recoverInFlight` (only when no protected entry remains), `listen`, `sender.start`
     - `listOutgoing` failing, and `getDeliveryReceipts` failing for one row: start returns an error (exit code 1), `recoverInFlight` count 0, storage closed, no HTTP request
     - `recoverInFlight` error: storage closed, error returned
     - Port already in use: no sender pass ran, no HTTP request sent, Fastify closed before storage, error returned; sender starts only after `listen` resolved
     - Protected entry plus unprotected row with `updateOutgoingState` failing: startup succeeds with `recoveryDeferred` set, both rows `in_flight`, `recoverInFlight` skipped
-    - Neighbor equal to the local node id, `loadIdentity` error and `openStorage` error each fail with exit code 1 and no key material in output
+    - Neighbor equal to the local node id, `loadIdentity` error and `openStorage` error each fail with exit code 1 and no key material, key file path or database path in output
     - Depends on: 13.2, 3.3
     - _Requirements: 1.5, 1.6, 1.7, 1.9, 6.4, 10.30, 10.31, 10.32, 16.8, 16.9_
 
-  - [ ] 13.5 Write `stop()` shutdown tests
+  - [x] 13.5 Write `stop()` shutdown tests
     - File: `src/__tests__/app-shutdown.test.ts`
     - Real agent with a stub neighbor holding a response: `stop()` aborts after `shutdownTimeoutMs`, row ends `pending` with unchanged `attemptCount`, exit code 2
     - Clean `stop()` exits 0 and leaves no row `in_flight`

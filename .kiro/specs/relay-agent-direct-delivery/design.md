@@ -83,7 +83,7 @@ src/
   status.ts            // buildStatus(storage, neighbors, localNodeId) -> StatusBody
   routes.ts            // Fastify route registration, wires modules to HTTP
   shutdown.ts          // createShutdownCoordinator(deps) -> { shutdown(): Promise<ShutdownResult> }
-  app.ts               // createApp(config): { fastify, start(), stop() } — composition root
+  app.ts               // createApp(config): Promise<{ ok: true; app } | { ok: false; error }> (async, awaits loadIdentity) — composition root
   index.ts             // CLI entry: parseConfig(process.argv, process.env), createApp, listen
   __tests__/
     ...
@@ -603,13 +603,16 @@ export interface App {
   start(): Promise<{ ok: true } | { ok: false; error: string }>;
   /** Runs the Shutdown Coordinator and resolves with the exit code (0 or 2). Idempotent; tests call it without a signal. */
   stop(): Promise<0 | 2>;
+  /** The full ShutdownResult `{ exitCode, causes }` of the last shutdown, or undefined before any shutdown. `stop()` returns only its exit code. */
+  lastShutdownResult(): ShutdownResult | undefined;
 }
-export function createApp(config: AgentConfig): { ok: true; app: App } | { ok: false; error: string };
+/** Asynchronous because the core `loadIdentity` is asynchronous; every caller awaits it. */
+export function createApp(config: AgentConfig, deps?: AppDeps): Promise<{ ok: true; app: App } | { ok: false; error: string }>;
 ```
 
 #### Startup sequence
 
-The Sender_Loop must not send before Fastify is listening. `createApp` therefore builds everything but starts nothing that sends; `App.start()` performs recovery, listens, and only then starts the loop.
+The Sender_Loop must not send before Fastify is listening. `await createApp(config)` therefore builds everything but starts nothing that sends; `App.start()` performs recovery, listens, and only then starts the loop.
 
 ```mermaid
 sequenceDiagram
@@ -620,8 +623,8 @@ sequenceDiagram
     participant SL as Sender_Loop
 
     IDX->>IDX: parseConfig(argv, env); on error print, exit 1
-    IDX->>APP: createApp(config)
-    APP->>APP: loadIdentity; reject Neighbor == Local_Node_Id (exit 1)
+    IDX->>APP: await createApp(config)
+    APP->>APP: await loadIdentity; reject Neighbor == Local_Node_Id (exit 1)
     APP->>ST: openStorage; upsertNeighbor per Neighbor (error: close storage, exit 1)
     APP->>FY: build Fastify, register routes and error handlers (not listening)
     APP->>SL: construct SenderLoop (not started)
@@ -667,7 +670,8 @@ Rules:
 - **The first sender pass handles retained protected entries.** Pass step 1 (`retrySettlement`) retries them before anything else, step 2 never recovers while one exists, and step 3 sends nothing for them. When their Settlement finally completes, step 2b runs `guardedRecoverInFlight`, which recovers the unprotected rows, and step 3 then sends them. Startup does not exit with 2 for retained entries; that code belongs to shutdown.
 - A startup failure after the ledger was populated (for example listen error) discards the in-memory ledger. This is safe: nothing was reset or sent, and the persisted receipts allow the next start to reconstruct again.
 - `SenderLoop.start()` is the last startup step. A listen failure (for example `EADDRINUSE`) therefore never leaves a sender loop running.
-- Unwind on any startup failure, in reverse order: no sender loop is running (it was never started, and `stopScheduling()` is called defensively), `fastify.close()` if Fastify was built, then `storage.close()` only after confirming `sender.isActive()` is false (always true on this path). The process then exits with code 1 and prints the error kind or listen error code. Key material is never printed.
+- Unwind on any startup failure, in reverse order: no sender loop is running (it was never started, and `stopScheduling()` is called defensively), `fastify.close()` if Fastify was built, then `storage.close()` only after confirming `sender.isActive()` is false (always true on this path). The process then exits with code 1 and prints the error kind or listen error code. Key material is never printed. A `loadIdentity` failure prints only the sanitized error kind (for example `identity: not_found`, `invalid_key_file`, `io`, `key_mismatch`), never the key file path, the reason or the underlying cause; storage errors likewise print only the kind, never the database path.
+- `index.ts` maps an unexpected error before the agent is running (config, `createApp`, `start`) to exit code 1, and an unexpected error during or after shutdown to exit code 2.
 - SIGINT/SIGTERM handlers are installed after `start()` succeeds. A signal during startup uses Node's default behavior.
 
 #### Shutdown Coordinator (`shutdown.ts`)

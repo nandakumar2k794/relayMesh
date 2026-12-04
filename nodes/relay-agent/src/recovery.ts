@@ -7,6 +7,7 @@ import {
   type StorageError,
 } from "@relaymesh/core";
 import type { OutcomeLedger } from "./outcome-ledger.js";
+import type { SenderLoop } from "./sender-loop.js";
 
 /** Minimal logger used by the Recovery_Module. Fields never contain payloads or key material. */
 export interface RecoveryLogger {
@@ -191,5 +192,84 @@ export function guardedRecoverInFlight(
   } catch {
     log.warn("guarded recovery failed: recoverInFlight threw", { reason: "recover_error" });
     return { ran: false, reason: "recover_error" };
+  }
+}
+
+export interface StartupRecoveryDeps {
+  storage: Storage;
+  ledger: OutcomeLedger;
+  sender: Pick<SenderLoop, "retrySettlement" | "markRecoveryDeferred">;
+  clock: () => number;
+  log: RecoveryLogger;
+}
+
+/**
+ * `ok: false` means startup fails with exit code 1. `error` holds the failing step and the storage error
+ * kind only (never a payload, key material or an exception message).
+ */
+export type StartupRecoveryResult = { ok: true; recoveryDeferred: boolean } | { ok: false; error: string };
+
+/**
+ * Startup recovery, run by `App.start()` before `listen` while the Sender_Loop is not started
+ * (design "Startup sequence", steps 1 to 6; Requirements 16.1 to 16.9).
+ *
+ * 1. `reconstructProtectedEntries` (`listOutgoing`, then `getDeliveryReceipts` per `in_flight` row). A scan
+ *    error returns `{ ok: false }` and `recoverInFlight` is never called. The empty startup ledger is never
+ *    taken as proof that no protected entry exists.
+ * 2. `sender.retrySettlement()` once (no transport call).
+ * 3. If a protected entry remains unsettled, `recoverInFlight` is skipped, `sender.markRecoveryDeferred()`
+ *    is called and the result is `{ ok: true, recoveryDeferred: true }`. Every `in_flight` row stays as is.
+ * 4. Otherwise `guardedRecoverInFlight(storage, ledger, clock, log, () => false)` runs (the sender is not
+ *    started, so no Sender_Operation exists). `ran: true` gives `recoveryDeferred: false`. `scan_error` and
+ *    `recover_error` give `{ ok: false }`. `protected_entries` (a protected entry appeared between the steps)
+ *    and the defensive `sender_active` give a deferred result.
+ *
+ * Never throws; an unexpected exception is mapped to `{ ok: false }`.
+ */
+export function runStartupRecovery(deps: StartupRecoveryDeps): StartupRecoveryResult {
+  const { storage, ledger, sender, clock, log } = deps;
+  try {
+    const scan = reconstructProtectedEntries(storage, ledger, clock, log);
+    if (!scan.ok) {
+      log.warn("startup recovery failed: scan error", { step: scan.error.step, kind: scan.error.kind });
+      return { ok: false, error: `${scan.error.step}: ${scan.error.kind}` };
+    }
+
+    sender.retrySettlement();
+
+    const deferred = (reason: string): StartupRecoveryResult => {
+      sender.markRecoveryDeferred();
+      log.warn("startup recovery deferred", {
+        reason,
+        protectedCreated: scan.value.protectedCreated,
+        unprotectedInFlight: scan.value.unprotectedInFlight,
+      });
+      return { ok: true, recoveryDeferred: true };
+    };
+
+    if (ledger.hasProtected()) return deferred("protected_entries");
+
+    const guarded = guardedRecoverInFlight(storage, ledger, clock, log, () => false);
+    if (guarded.ran) {
+      log.info("startup recovery complete", {
+        protectedCreated: scan.value.protectedCreated,
+        recovered: guarded.recovered,
+      });
+      return { ok: true, recoveryDeferred: false };
+    }
+    switch (guarded.reason) {
+      case "protected_entries":
+      case "sender_active":
+        return deferred(guarded.reason);
+      case "scan_error": {
+        const e = guarded.error;
+        return { ok: false, error: typeof e === "object" ? `${e.step}: ${e.kind}` : "scan: unknown" };
+      }
+      case "recover_error":
+        return { ok: false, error: `recoverInFlight: ${typeof guarded.error === "string" ? guarded.error : "unknown"}` };
+    }
+  } catch {
+    log.warn("startup recovery failed: unexpected exception", { reason: "internal_error" });
+    return { ok: false, error: "internal_error" };
   }
 }
