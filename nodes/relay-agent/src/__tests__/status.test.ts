@@ -199,6 +199,25 @@ describe("buildStatus", () => {
     );
   });
 
+  it("reports identical done and failed counts after closing and reopening the database", () => {
+    const a = outgoing();
+    const b = outgoing();
+    const c = outgoing();
+    setState(a, "done");
+    setState(b, "failed");
+    setState(c, "failed");
+    const before = status().queues.outgoing;
+    expect(before).toMatchObject({ done: 1, failed: 2 });
+
+    real.close();
+    real = open();
+    fs = createFailingStorage(real);
+    const after = status().queues.outgoing;
+
+    expect(after).toMatchObject({ pending: 0, in_flight: 0, done: 1, failed: 2 });
+    expect(after).toEqual(before);
+  });
+
   it("does not depend on the Outcome_Ledger", () => {
     const source = readFileSync(new URL("../status.ts", import.meta.url), "utf8");
     expect(source).not.toMatch(/outcome-ledger|OutcomeLedger/i);

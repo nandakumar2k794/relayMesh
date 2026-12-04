@@ -239,6 +239,25 @@
         "chatSessionId": "sess_42aa94fd-6028-4719-bd5c-fbcdf7d49d83",
         "timestamp": 1796385974161
       }
+    ],
+    "5.6 **[USES listOutgoing]** Write status reader tests": [
+      {
+        "executionId": "95284fc7-7ebd-47d0-bd7e-1fb171fc94d6",
+        "chatSessionId": "sess_42aa94fd-6028-4719-bd5c-fbcdf7d49d83",
+        "timestamp": 1796386073802
+      },
+      {
+        "executionId": "95284fc7-7ebd-47d0-bd7e-1fb171fc94d6",
+        "chatSessionId": "sess_42aa94fd-6028-4719-bd5c-fbcdf7d49d83",
+        "timestamp": 1796386164222
+      }
+    ],
+    "5. Receiver side: message builder, receive pipeline, status reader": [
+      {
+        "executionId": "95284fc7-7ebd-47d0-bd7e-1fb171fc94d6",
+        "chatSessionId": "sess_42aa94fd-6028-4719-bd5c-fbcdf7d49d83",
+        "timestamp": 1796386165035
+      }
     ]
   }
 }

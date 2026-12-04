@@ -165,7 +165,7 @@ Package commands used by checkpoints (real script names from the repository):
     - Depends on: 4.1
     - **Validates: Requirements 3.12, 3.13, 10.36**
 
-- [ ] 5. Receiver side: message builder, receive pipeline, status reader
+- [x] 5. Receiver side: message builder, receive pipeline, status reader
   - [x] 5.1 Implement `message-builder.ts`
     - `buildBundle(localNodeId, neighbors, now, body)`: field allow-list (`destinationNodeId`, `payload`, `priority`, `ttlMs`, `hopLimit`), defaults (`NORMAL`, 86400000, 8), `kind` `DATA`, new UUID `messageId`, `hopCount` 0, `validateBundle` on the result, shape errors (400 `invalid_request`) before the neighbor check (422 `no_direct_neighbor`)
     - Depends on: 3.2
@@ -208,7 +208,7 @@ Package commands used by checkpoints (real script names from the repository):
     - Depends on: 5.2, 3.3
     - _Requirements: 4.2, 4.3, 4.4, 4.5, 4.7, 4.8, 4.9, 4.10, 4.13, 4.14, 10.4, 10.8, 10.11, 10.17, 10.21, 10.22, 10.23, 10.24, 13.6, 13.7, 13.11, 13.12_
 
-  - [ ] 5.6 **[USES listOutgoing]** Write status reader tests
+  - [x] 5.6 **[USES listOutgoing]** Write status reader tests
     - File: `src/__tests__/status.test.ts`
     - Counts per state equal rows from `listOutgoing()`; rows include `messageId`, `nextHopNodeId`, `state`, `attemptCount`, `nextAttemptAt` and receipts labelled with `receiptType`; incoming pending count; storage failure maps to `storage_error`; output contains no key material and no "delivered" field name
     - Same counts after closing and reopening the same database path
