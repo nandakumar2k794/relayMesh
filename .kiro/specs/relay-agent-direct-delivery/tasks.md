@@ -192,7 +192,7 @@ Package commands used by checkpoints (real script names from the repository):
     - Design: section 8
     - _Requirements: 7.1, 7.2, 7.3, 7.4, 7.6, 7.7, 7.8, 7.9, 8.2, 15.11_
 
-  - [ ] 5.4 Write unit tests for the message builder
+  - [x] 5.4 Write unit tests for the message builder
     - File: `src/__tests__/message-builder.test.ts`
     - Defaults applied, allow-list rejection, invalid `priority`, `ttlMs`, `hopLimit`, invalid payload, non-neighbor destination (422), error precedence (400 before 422)
     - Depends on: 5.1
@@ -269,7 +269,7 @@ Package commands used by checkpoints (real script names from the repository):
   - Run `pnpm --filter @relaymesh/relay-agent typecheck` and `pnpm --filter @relaymesh/relay-agent test`
   - Ensure all tests pass, ask the user if questions arise.
 
-- [ ] 8. Outcome_Ledger
+- [x] 8. Outcome_Ledger
   - [x] 8.1 Implement `outcome-ledger.ts`
     - `LedgerEntry` and `OutcomeLedger` with `create`, `get`, `entries`, `retire`, `markOpCompleted`, `isUnsettled`, `isProtected`, `hasProtected`
     - Success entry ops: `receiptPersistence`, `historyPersistence`, `stateUpdate`; failure entry ops: `stateUpdate` only; entry outcome (receipt or failure patch) is fixed at `create` and never recomputed; `unsettledPasses` counter
@@ -279,7 +279,7 @@ Package commands used by checkpoints (real script names from the repository):
     - Design: section 6
     - _Requirements: 12.1, 12.2, 12.3, 12.5, 12.12, 12.17_
 
-  - [ ] 8.2 Write unit tests for the ledger
+  - [x] 8.2 Write unit tests for the ledger
     - File: `src/__tests__/outcome-ledger.test.ts`
     - Create, per-operation completion, independent operation status, retirement only when all operations are completed, `isProtected` truth table, failure entry has a single operation, stored outcome is not mutated by completion, `unsettledPasses` increments
     - Depends on: 8.1

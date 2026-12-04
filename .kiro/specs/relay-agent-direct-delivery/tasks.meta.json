@@ -196,6 +196,37 @@
         "chatSessionId": "sess_42aa94fd-6028-4719-bd5c-fbcdf7d49d83",
         "timestamp": 1796385314224
       }
+    ],
+    "8.2 Write unit tests for the ledger": [
+      {
+        "executionId": "0702ef5d-8b31-415a-acdc-53e6fb62a000",
+        "chatSessionId": "sess_42aa94fd-6028-4719-bd5c-fbcdf7d49d83",
+        "timestamp": 1796385494823
+      },
+      {
+        "executionId": "0702ef5d-8b31-415a-acdc-53e6fb62a000",
+        "chatSessionId": "sess_42aa94fd-6028-4719-bd5c-fbcdf7d49d83",
+        "timestamp": 1796385552651
+      }
+    ],
+    "8. Outcome_Ledger": [
+      {
+        "executionId": "0702ef5d-8b31-415a-acdc-53e6fb62a000",
+        "chatSessionId": "sess_42aa94fd-6028-4719-bd5c-fbcdf7d49d83",
+        "timestamp": 1796385553109
+      }
+    ],
+    "5.4 Write unit tests for the message builder": [
+      {
+        "executionId": "60ccac92-04c9-439e-bbc4-3d97b17fc8c2",
+        "chatSessionId": "sess_42aa94fd-6028-4719-bd5c-fbcdf7d49d83",
+        "timestamp": 1796385674192
+      },
+      {
+        "executionId": "60ccac92-04c9-439e-bbc4-3d97b17fc8c2",
+        "chatSessionId": "sess_42aa94fd-6028-4719-bd5c-fbcdf7d49d83",
+        "timestamp": 1796385772176
+      }
     ]
   }
 }

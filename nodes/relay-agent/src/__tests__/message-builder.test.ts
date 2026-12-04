@@ -117,6 +117,18 @@ describe("buildBundle: invalid requests (invalid_request)", () => {
     expectInvalid(build({ destinationNodeId: NEIGHBOR, payload: undefined }), "payload");
   });
 
+  it.each([
+    ["NaN", Number.NaN],
+    ["Infinity", Number.POSITIVE_INFINITY],
+    ["function", () => 1],
+    ["bigint", 10n],
+    ["symbol", Symbol("s")],
+    ["nested NaN", { a: [Number.NaN] }],
+    ["nested undefined", { a: undefined }],
+  ])("rejects non-JSON payload (%s) as invalid_request on payload", (_label, payload) => {
+    expectInvalid(build({ destinationNodeId: NEIGHBOR, payload }), "payload");
+  });
+
   it.each(["", "ABC", fakeNodeId(0xab).toUpperCase(), "00", 5, null])("rejects destinationNodeId %j", (destinationNodeId) => {
     expectInvalid(build({ destinationNodeId, payload: 1 }), "destinationNodeId");
   });
