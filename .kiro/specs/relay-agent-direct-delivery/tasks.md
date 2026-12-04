@@ -245,8 +245,8 @@ Package commands used by checkpoints (real script names from the repository):
     - Depends on: 5.3
     - **Validates: Requirements 7.2, 7.3, 7.5, 7.6, 10.19**
 
-- [ ] 6. Routes and error contract
-  - [ ] 6.1 **[USES listOutgoing]** Implement `routes.ts`
+- [x] 6. Routes and error contract
+  - [x] 6.1 **[USES listOutgoing]** Implement `routes.ts`
     - `registerRoutes(fastify, deps)` for `POST /messages` (201 `{ messageId, state: "queued", nextHopNodeId }`; `enqueueOutgoing` `duplicate: true` is 500 `internal_error`; storage error is 500 `storage_error` with the error kind in `message`), `POST /bundles` (delegates to `handleIncomingBundle`), `GET /status` (delegates to `buildStatus`)
     - Fastify `bodyLimit` 1048576; `setErrorHandler` and `setNotFoundHandler` produce an Error_Envelope for every non-2xx: invalid JSON 400 `invalid_json`, unsupported content type 415 `unsupported_media_type`, body over limit 413 `payload_too_large`, unknown route or method 404 `not_found`, other validation 400 `invalid_request`, other errors 500 `internal_error`
     - `retryable` true only for 500 `storage_error` and `internal_error`; unhandled errors are logged without payload
@@ -255,7 +255,7 @@ Package commands used by checkpoints (real script names from the repository):
     - Design: sections 3, 4, 8, 9
     - _Requirements: 2.2, 2.3, 2.6, 2.7, 2.8, 9.1, 9.2, 9.3, 9.4, 9.5, 9.6, 7.1_
 
-  - [ ] 6.2 Write route and error-envelope tests
+  - [x] 6.2 Write route and error-envelope tests
     - File: `src/__tests__/routes.test.ts`
     - Fastify `inject` with real temp-file storage
     - `POST /messages` 201 with the message persisted before responding and no neighbor reachable; 400 invalid body; 422 non-neighbor; 500 storage error with `retryable: true`; 500 `internal_error` on forced `duplicate`
@@ -265,7 +265,7 @@ Package commands used by checkpoints (real script names from the repository):
     - Depends on: 6.1, 3.3
     - _Requirements: 2.3, 2.6, 2.7, 2.8, 9.1, 9.2, 9.3, 9.4, 9.5, 9.6, 10.8, 10.15_
 
-- [ ] 7. Checkpoint - Receiver side and transport are verified
+- [x] 7. Checkpoint - Receiver side and transport are verified
   - Run `pnpm --filter @relaymesh/relay-agent typecheck` and `pnpm --filter @relaymesh/relay-agent test`
   - Ensure all tests pass, ask the user if questions arise.
 

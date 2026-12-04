@@ -258,6 +258,49 @@
         "chatSessionId": "sess_42aa94fd-6028-4719-bd5c-fbcdf7d49d83",
         "timestamp": 1796386165035
       }
+    ],
+    "6.1 **[USES listOutgoing]** Implement `routes.ts`": [
+      {
+        "executionId": "d1cd2498-3bd4-462f-bff3-de6403364fcd",
+        "chatSessionId": "sess_42aa94fd-6028-4719-bd5c-fbcdf7d49d83",
+        "timestamp": 1796386355299
+      },
+      {
+        "executionId": "d1cd2498-3bd4-462f-bff3-de6403364fcd",
+        "chatSessionId": "sess_42aa94fd-6028-4719-bd5c-fbcdf7d49d83",
+        "timestamp": 1796386677372
+      }
+    ],
+    "6.2 Write route and error-envelope tests": [
+      {
+        "executionId": "cd84ad0c-9f2a-48ac-9b0a-f1d190a8fd66",
+        "chatSessionId": "sess_42aa94fd-6028-4719-bd5c-fbcdf7d49d83",
+        "timestamp": 1796387090637
+      },
+      {
+        "executionId": "cd84ad0c-9f2a-48ac-9b0a-f1d190a8fd66",
+        "chatSessionId": "sess_42aa94fd-6028-4719-bd5c-fbcdf7d49d83",
+        "timestamp": 1796387277970
+      }
+    ],
+    "6. Routes and error contract": [
+      {
+        "executionId": "cd84ad0c-9f2a-48ac-9b0a-f1d190a8fd66",
+        "chatSessionId": "sess_42aa94fd-6028-4719-bd5c-fbcdf7d49d83",
+        "timestamp": 1796387278984
+      }
+    ],
+    "7. Checkpoint - Receiver side and transport are verified": [
+      {
+        "executionId": "b03eab21-0c9c-46fe-b80b-c39a71bd73f8",
+        "chatSessionId": "sess_42aa94fd-6028-4719-bd5c-fbcdf7d49d83",
+        "timestamp": 1796387418672
+      },
+      {
+        "executionId": "b03eab21-0c9c-46fe-b80b-c39a71bd73f8",
+        "chatSessionId": "sess_42aa94fd-6028-4719-bd5c-fbcdf7d49d83",
+        "timestamp": 1796387673725
+      }
     ]
   }
 }
