@@ -286,7 +286,7 @@ Package commands used by checkpoints (real script names from the repository):
     - _Requirements: 12.2, 12.3, 12.5, 12.17_
 
 - [ ] 9. Recovery_Module: reconstruction and guarded recovery
-  - [ ] 9.1 **[USES listOutgoing]** Implement `reconstructProtectedEntries` in `recovery.ts`
+  - [x] 9.1 **[USES listOutgoing]** Implement `reconstructProtectedEntries` in `recovery.ts`
     - Read-only scan: `listOutgoing()`, keep `in_flight` rows, skip rows that already have a ledger entry (counting existing protected entries), `getDeliveryReceipts(messageId)` per row, first receipt that passes `validateDeliveryReceipt` with `receiptType` `hop`, matching `messageId` and `issuingNodeId` equal to the row's `nextHopNodeId` creates a success entry with `receiptPersistence` `completed`, `historyPersistence` and `stateUpdate` `pending`
     - Unusable receipts (wrong type, wrong issuer, wrong `messageId`, failed validation) leave the row unprotected and log `messageId` at warn level
     - A `listOutgoing` or `getDeliveryReceipts` error returns `{ ok: false, error: { step, kind, messageId? } }` and a partial scan is never used; zero writes to storage during the scan

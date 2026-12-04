@@ -301,6 +301,18 @@
         "chatSessionId": "sess_42aa94fd-6028-4719-bd5c-fbcdf7d49d83",
         "timestamp": 1796387673725
       }
+    ],
+    "9.1 **[USES listOutgoing]** Implement `reconstructProtectedEntries` in `recovery.ts`": [
+      {
+        "executionId": "d2741bb7-c969-4e4e-8a54-24d9b9e6dda6",
+        "chatSessionId": "sess_42aa94fd-6028-4719-bd5c-fbcdf7d49d83",
+        "timestamp": 1796387830122
+      },
+      {
+        "executionId": "d2741bb7-c969-4e4e-8a54-24d9b9e6dda6",
+        "chatSessionId": "sess_42aa94fd-6028-4719-bd5c-fbcdf7d49d83",
+        "timestamp": 1796388020545
+      }
     ]
   }
 }
