@@ -1,0 +1,141 @@
+{
+  "pbtResults": {},
+  "executionHistory": {
+    "1. Scaffold package, API client and production gateway": [
+      {
+        "executionId": "e476bbb8-e673-4cbf-ade5-f6d7ab564909",
+        "chatSessionId": "sess_80ef6fd8-a5c8-45e0-a54d-739631291acb",
+        "timestamp": 1796412943301
+      },
+      {
+        "executionId": "e476bbb8-e673-4cbf-ade5-f6d7ab564909",
+        "chatSessionId": "sess_80ef6fd8-a5c8-45e0-a54d-739631291acb",
+        "timestamp": 1796412953427
+      },
+      {
+        "executionId": "e476bbb8-e673-4cbf-ade5-f6d7ab564909",
+        "chatSessionId": "sess_80ef6fd8-a5c8-45e0-a54d-739631291acb",
+        "timestamp": 1796413058073
+      }
+    ],
+    "2. App shell, design system and Overview": [
+      {
+        "executionId": "e476bbb8-e673-4cbf-ade5-f6d7ab564909",
+        "chatSessionId": "sess_80ef6fd8-a5c8-45e0-a54d-739631291acb",
+        "timestamp": 1796412943379
+      },
+      {
+        "executionId": "e476bbb8-e673-4cbf-ade5-f6d7ab564909",
+        "chatSessionId": "sess_80ef6fd8-a5c8-45e0-a54d-739631291acb",
+        "timestamp": 1796413061208
+      },
+      {
+        "executionId": "e476bbb8-e673-4cbf-ade5-f6d7ab564909",
+        "chatSessionId": "sess_80ef6fd8-a5c8-45e0-a54d-739631291acb",
+        "timestamp": 1796413275492
+      }
+    ],
+    "3. Network Topology page": [
+      {
+        "executionId": "e476bbb8-e673-4cbf-ade5-f6d7ab564909",
+        "chatSessionId": "sess_80ef6fd8-a5c8-45e0-a54d-739631291acb",
+        "timestamp": 1796412943436
+      },
+      {
+        "executionId": "e476bbb8-e673-4cbf-ade5-f6d7ab564909",
+        "chatSessionId": "sess_80ef6fd8-a5c8-45e0-a54d-739631291acb",
+        "timestamp": 1796413279555
+      },
+      {
+        "executionId": "e476bbb8-e673-4cbf-ade5-f6d7ab564909",
+        "chatSessionId": "sess_80ef6fd8-a5c8-45e0-a54d-739631291acb",
+        "timestamp": 1796413454403
+      }
+    ],
+    "4. Message Console page": [
+      {
+        "executionId": "e476bbb8-e673-4cbf-ade5-f6d7ab564909",
+        "chatSessionId": "sess_80ef6fd8-a5c8-45e0-a54d-739631291acb",
+        "timestamp": 1796412943554
+      },
+      {
+        "executionId": "e476bbb8-e673-4cbf-ade5-f6d7ab564909",
+        "chatSessionId": "sess_80ef6fd8-a5c8-45e0-a54d-739631291acb",
+        "timestamp": 1796413457428
+      },
+      {
+        "executionId": "e476bbb8-e673-4cbf-ade5-f6d7ab564909",
+        "chatSessionId": "sess_80ef6fd8-a5c8-45e0-a54d-739631291acb",
+        "timestamp": 1796413797647
+      }
+    ],
+    "5. Testing Lab page": [
+      {
+        "executionId": "e476bbb8-e673-4cbf-ade5-f6d7ab564909",
+        "chatSessionId": "sess_80ef6fd8-a5c8-45e0-a54d-739631291acb",
+        "timestamp": 1796412943626
+      },
+      {
+        "executionId": "e476bbb8-e673-4cbf-ade5-f6d7ab564909",
+        "chatSessionId": "sess_80ef6fd8-a5c8-45e0-a54d-739631291acb",
+        "timestamp": 1796413801934
+      },
+      {
+        "executionId": "e476bbb8-e673-4cbf-ade5-f6d7ab564909",
+        "chatSessionId": "sess_80ef6fd8-a5c8-45e0-a54d-739631291acb",
+        "timestamp": 1796414215869
+      }
+    ],
+    "6. Presentation Mode": [
+      {
+        "executionId": "e476bbb8-e673-4cbf-ade5-f6d7ab564909",
+        "chatSessionId": "sess_80ef6fd8-a5c8-45e0-a54d-739631291acb",
+        "timestamp": 1796412943710
+      },
+      {
+        "executionId": "e476bbb8-e673-4cbf-ade5-f6d7ab564909",
+        "chatSessionId": "sess_80ef6fd8-a5c8-45e0-a54d-739631291acb",
+        "timestamp": 1796414220231
+      },
+      {
+        "executionId": "e476bbb8-e673-4cbf-ade5-f6d7ab564909",
+        "chatSessionId": "sess_80ef6fd8-a5c8-45e0-a54d-739631291acb",
+        "timestamp": 1796414783003
+      }
+    ],
+    "7. Integration verification": [
+      {
+        "executionId": "e476bbb8-e673-4cbf-ade5-f6d7ab564909",
+        "chatSessionId": "sess_80ef6fd8-a5c8-45e0-a54d-739631291acb",
+        "timestamp": 1796412943762
+      },
+      {
+        "executionId": "e476bbb8-e673-4cbf-ade5-f6d7ab564909",
+        "chatSessionId": "sess_80ef6fd8-a5c8-45e0-a54d-739631291acb",
+        "timestamp": 1796414788253
+      },
+      {
+        "executionId": "e476bbb8-e673-4cbf-ade5-f6d7ab564909",
+        "chatSessionId": "sess_80ef6fd8-a5c8-45e0-a54d-739631291acb",
+        "timestamp": 1796415559646
+      }
+    ],
+    "8. Railway deployment files and documentation": [
+      {
+        "executionId": "e476bbb8-e673-4cbf-ade5-f6d7ab564909",
+        "chatSessionId": "sess_80ef6fd8-a5c8-45e0-a54d-739631291acb",
+        "timestamp": 1796412943796
+      },
+      {
+        "executionId": "e476bbb8-e673-4cbf-ade5-f6d7ab564909",
+        "chatSessionId": "sess_80ef6fd8-a5c8-45e0-a54d-739631291acb",
+        "timestamp": 1796415563758
+      },
+      {
+        "executionId": "e476bbb8-e673-4cbf-ade5-f6d7ab564909",
+        "chatSessionId": "sess_80ef6fd8-a5c8-45e0-a54d-739631291acb",
+        "timestamp": 1796415780457
+      }
+    ]
+  }
+}
