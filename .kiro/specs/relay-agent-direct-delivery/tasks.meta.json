@@ -577,6 +577,85 @@
         "chatSessionId": "sess_42aa94fd-6028-4719-bd5c-fbcdf7d49d83",
         "timestamp": 1796404052936
       }
+    ],
+    "14. Checkpoint - Agent composition is verified": [
+      {
+        "executionId": "d2e745ad-1d1d-495a-8263-0ba660056e01",
+        "chatSessionId": "sess_42aa94fd-6028-4719-bd5c-fbcdf7d49d83",
+        "timestamp": 1796404539255
+      },
+      {
+        "executionId": "d2e745ad-1d1d-495a-8263-0ba660056e01",
+        "chatSessionId": "sess_42aa94fd-6028-4719-bd5c-fbcdf7d49d83",
+        "timestamp": 1796404880242
+      }
+    ],
+    "15.1 Create the two-agent harness and the single smoke run": [
+      {
+        "executionId": "0ed184f1-e5fa-4a15-867b-231dba1cf936",
+        "chatSessionId": "sess_42aa94fd-6028-4719-bd5c-fbcdf7d49d83",
+        "timestamp": 1796405065807
+      },
+      {
+        "executionId": "0ed184f1-e5fa-4a15-867b-231dba1cf936",
+        "chatSessionId": "sess_42aa94fd-6028-4719-bd5c-fbcdf7d49d83",
+        "timestamp": 1796405353654
+      }
+    ],
+    "15.2 Write two-agent delivery scenarios": [
+      {
+        "executionId": "1a7bd5f5-b585-4a52-9505-50e485805367",
+        "chatSessionId": "sess_42aa94fd-6028-4719-bd5c-fbcdf7d49d83",
+        "timestamp": 1796405492492
+      },
+      {
+        "executionId": "1a7bd5f5-b585-4a52-9505-50e485805367",
+        "chatSessionId": "sess_42aa94fd-6028-4719-bd5c-fbcdf7d49d83",
+        "timestamp": 1796405904597
+      }
+    ],
+    "15.4 **[USES listOutgoing]** Write process-restart and crash-recovery tests": [
+      {
+        "executionId": "d73af779-971b-4b85-8bd6-da04a7b425f8",
+        "chatSessionId": "sess_42aa94fd-6028-4719-bd5c-fbcdf7d49d83",
+        "timestamp": 1796406020233
+      },
+      {
+        "executionId": "d73af779-971b-4b85-8bd6-da04a7b425f8",
+        "chatSessionId": "sess_42aa94fd-6028-4719-bd5c-fbcdf7d49d83",
+        "timestamp": 1796406994748
+      }
+    ],
+    "15.3 Write two-agent reliability scenarios": [
+      {
+        "executionId": "c6b49b4c-cfcf-44b1-87c7-9343a089d7d1",
+        "chatSessionId": "sess_42aa94fd-6028-4719-bd5c-fbcdf7d49d83",
+        "timestamp": 1796407073573
+      },
+      {
+        "executionId": "c6b49b4c-cfcf-44b1-87c7-9343a089d7d1",
+        "chatSessionId": "sess_42aa94fd-6028-4719-bd5c-fbcdf7d49d83",
+        "timestamp": 1796407776214
+      }
+    ],
+    "15. Two-agent integration and process-restart tests": [
+      {
+        "executionId": "c6b49b4c-cfcf-44b1-87c7-9343a089d7d1",
+        "chatSessionId": "sess_42aa94fd-6028-4719-bd5c-fbcdf7d49d83",
+        "timestamp": 1796407776387
+      }
+    ],
+    "16. Documentation: relay-agent README": [
+      {
+        "executionId": "c9416302-1ed6-468b-8985-606216279b5b",
+        "chatSessionId": "sess_42aa94fd-6028-4719-bd5c-fbcdf7d49d83",
+        "timestamp": 1796407881856
+      },
+      {
+        "executionId": "c9416302-1ed6-468b-8985-606216279b5b",
+        "chatSessionId": "sess_42aa94fd-6028-4719-bd5c-fbcdf7d49d83",
+        "timestamp": 1796408653235
+      }
     ]
   }
 }

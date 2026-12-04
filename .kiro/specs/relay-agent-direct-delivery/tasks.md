@@ -488,19 +488,19 @@ Package commands used by checkpoints (real script names from the repository):
     - Depends on: 13.2, 3.3
     - _Requirements: 10.13, 10.33, 14.3, 14.4, 14.7, 14.8_
 
-- [ ] 14. Checkpoint - Agent composition is verified
+- [x] 14. Checkpoint - Agent composition is verified
   - Run `pnpm --filter @relaymesh/relay-agent typecheck`, `pnpm --filter @relaymesh/relay-agent test` and `pnpm --filter @relaymesh/relay-agent build`
   - Ensure all tests pass, ask the user if questions arise.
 
-- [ ] 15. Two-agent integration and process-restart tests
-  - [ ] 15.1 Create the two-agent harness and the single smoke run
+- [x] 15. Two-agent integration and process-restart tests
+  - [x] 15.1 Create the two-agent harness and the single smoke run
     - File: `src/__tests__/helpers/two-agents.ts` (starts agents A and B in one Vitest process, each with its own generated key file, temp SQLite file and ephemeral port, configured with each other as neighbor; helpers to stop and restart an agent on the same database)
     - File: `src/__tests__/two-agent-smoke.test.ts`: the exactly-one smoke run of the two-node scenario: `POST /messages` on A for B; A holds a hop receipt issued by B; A's `GET /status` shows the row `done` and `queues.outgoing.done` equal to 1; B's `listPendingIncoming` returns exactly one row; B's `getBundle` equals the Bundle created on A
     - No browser-based test
     - Depends on: 13.3, 3.3
     - _Requirements: 10.1, 10.2, 10.16_
 
-  - [ ] 15.2 Write two-agent delivery scenarios
+  - [x] 15.2 Write two-agent delivery scenarios
     - File: `src/__tests__/two-agent-delivery.test.ts`
     - B stopped while a message is created on A: row stays `pending` with increasing `attemptCount`; after B starts the row reaches `done`
     - Same Bundle posted twice to B: both 200, second `duplicate: true`, same Hop_Receipt, one incoming row, one stored receipt
@@ -511,7 +511,7 @@ Package commands used by checkpoints (real script names from the repository):
     - Depends on: 15.1
     - _Requirements: 10.3, 10.4, 10.6, 10.7, 10.9, 10.34_
 
-  - [ ] 15.3 Write two-agent reliability scenarios
+  - [x] 15.3 Write two-agent reliability scenarios
     - File: `src/__tests__/two-agent-reliability.test.ts`
     - Receiver stored a Bundle but `appendDeliveryReceipt` failed once: first response 500 `storage_error`; the sender retries; second response 200 `duplicate: true` with a valid Hop_Receipt; one message row on B
     - Sender-side `appendForwardingHistory` and final `updateOutgoingState` failing once: row reaches `done` without a second HTTP send
@@ -520,7 +520,7 @@ Package commands used by checkpoints (real script names from the repository):
     - Depends on: 15.1
     - _Requirements: 10.10, 10.11, 10.18, 10.25, 10.26, 10.27_
 
-  - [ ] 15.4 **[USES listOutgoing]** Write process-restart and crash-recovery tests
+  - [x] 15.4 **[USES listOutgoing]** Write process-restart and crash-recovery tests
     - File: `src/__tests__/restart-recovery.test.ts`
     - Real temp-file SQLite with a Storage wrapper failing chosen writes, using an `app.stop()` and `createApp()` cycle (and a killed child process for at least one crash point)
     - Row `in_flight` with no valid matching receipt: after restart it is sent
@@ -539,7 +539,7 @@ Package commands used by checkpoints (real script names from the repository):
     - Depends on: 15.1
     - **Validates: Requirements 6.1, 6.2, 6.3, 6.4, 10.28, 10.29, 10.30, 10.31, 10.37, 12.7, 12.8, 12.9, 12.11, 12.12, 12.13, 12.14, 14.4, 16.1, 16.2, 16.3, 16.4, 16.5, 16.6, 16.7, 16.8, 16.9, 16.10, 16.11, 16.12**
 
-- [ ] 16. Documentation: relay-agent README
+- [x] 16. Documentation: relay-agent README
   - Create `nodes/relay-agent/README.md` describing: configuration options and defaults (CLI and environment), the three routes with example JSON requests and responses, the Error_Envelope and error codes, how to start two agents locally with `tsx` (key generation with the existing core `make-key` script, `--neighbor <nodeId>=<url>`), the at-least-once delivery semantics with idempotent receipt, startup recovery and shutdown exit codes (0, 1, 2)
   - State explicitly that a row in state `done` means the next hop stored the Bundle (hop-level receipt only), that no Destination_Receipt is produced in this phase, and that multi-hop forwarding is not implemented
   - Note that Neighbor URLs are not persisted (only NodeIds) and why
