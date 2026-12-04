@@ -295,11 +295,12 @@ Package commands used by checkpoints (real script names from the repository):
     - Design: section 6a
     - _Requirements: 16.2, 16.3, 16.10, 16.11, 16.12_
 
-  - [ ] 9.2 Implement `guardedRecoverInFlight` in `recovery.ts`
-    - The only function in the agent that calls `storage.recoverInFlight()`: run `reconstructProtectedEntries`; a scan error returns `{ ran: false, reason: "scan_error" }`; any protected entry returns `{ ran: false, reason: "protected_entries" }`; otherwise call `recoverInFlight`, a failure returns `{ ran: false, reason: "recover_error" }`, success returns `{ ran: true, recovered }`
+  - [x] 9.2 Implement `guardedRecoverInFlight` in `recovery.ts`
+    - Signature: `guardedRecoverInFlight(storage, ledger, clock, log, isSenderActive: () => boolean)`; `isSenderActive` is required and is the last parameter
+    - The only function in the agent that calls `storage.recoverInFlight()`. Evaluation order: (1) `isSenderActive()` true returns `{ ran: false, reason: "sender_active" }` with zero storage calls; (2) run `reconstructProtectedEntries`; a scan error returns `{ ran: false, reason: "scan_error" }`; (3) any protected entry returns `{ ran: false, reason: "protected_entries" }`; (4) otherwise call `recoverInFlight`, a failure returns `{ ran: false, reason: "recover_error" }`, success returns `{ ran: true, recovered }`
     - Depends on: 9.1
     - Design: section 6a
-    - Acceptance: a repository-wide search finds exactly one call site of `recoverInFlight` in `src/` (asserted by test 9.4)
+    - Acceptance: a repository-wide search finds exactly one call site of `recoverInFlight` in `src/` (asserted by test 9.4); with `isSenderActive` returning true, no storage method is called and the result reason is `sender_active` (asserted by test 9.4)
     - _Requirements: 12.11, 16.5, 16.6, 16.11_
 
   - [ ] 9.3 **[USES listOutgoing]** Write reconstruction tests
@@ -314,6 +315,7 @@ Package commands used by checkpoints (real script names from the repository):
   - [ ] 9.4 Write guarded-recovery tests
     - File: `src/__tests__/recovery-guarded.test.ts`
     - `recoverInFlight` is never called while any protected entry exists, including an entry present in storage only (empty ledger) and an entry already in the ledger
+    - `isSenderActive` returning true yields `{ ran: false, reason: "sender_active" }` with zero storage calls (recording double: no `listOutgoing`, `getDeliveryReceipts` or `recoverInFlight`), even when no protected entry exists; `isSenderActive` returning false proceeds to the scan
     - Scan error and `recoverInFlight` error produce `ran: false` with the documented reason; success resets unprotected `in_flight` rows and leaves `attemptCount` and `nextAttemptAt` unchanged
     - Source scan test: `recoverInFlight` is called from `recovery.ts` only
     - Depends on: 9.2, 3.3
@@ -351,12 +353,12 @@ Package commands used by checkpoints (real script names from the repository):
     - _Requirements: 10.10, 12.1, 12.2, 12.3, 12.4, 12.5, 12.6, 12.7, 13.9_
 
   - [ ] 10.4 **[USES listOutgoing]** Add Safe_Recovery step and deferred recovery to `sender-loop.ts`
-    - Pass step 2 `safeRecoveryStep(finalize)` following the decision table: retire an entry when `listOutgoing` shows its intended final state; protected entries are retained and never retired by recovery; a success entry with `receiptPersistence` `pending` runs a Receipt_Probe (`getDeliveryReceipts` error or a stored hop receipt from the next hop means treat as protected for this pass); an unprotected entry with `unsettledPasses >= 3` and no protected entry anywhere triggers `guardedRecoverInFlight` then `listOutgoing`, and is retired only if the row is `pending` or in the intended final state; errors retain every entry, log the error kind and send nothing
+    - Pass step 2 `safeRecoveryStep(finalize)` following the decision table: retire an entry when `listOutgoing` shows its intended final state; protected entries are retained and never retired by recovery; a success entry with `receiptPersistence` `pending` runs a Receipt_Probe (`getDeliveryReceipts` error or a stored hop receipt from the next hop means treat as protected for this pass); an unprotected entry with `unsettledPasses >= 3` and no protected entry anywhere triggers `guardedRecoverInFlight(storage, ledger, clock, log, () => isActive())` then `listOutgoing`, and is retired only if the row is `pending` or in the intended final state; errors retain every entry, log the error kind and send nothing
     - Each further failed pass of a protected entry beyond `Max_Settlement_Passes` (3) logs at error level only
-    - Step 2b: while `recoveryDeferred` is set and no unsettled entry exists, call `guardedRecoverInFlight`; success clears the flag and step 3 sends the rows that became `pending` in the same pass; `ran: false` keeps the flag, logs the reason and sends no `in_flight` row
+    - Step 2b: while `recoveryDeferred` is set and no unsettled entry exists, call `guardedRecoverInFlight(storage, ledger, clock, log, () => isActive())` (between operations, so the predicate means "no OTHER Sender_Operation is active"); success clears the flag and step 3 sends the rows that became `pending` in the same pass; `ran: false` (any reason, including `sender_active`) keeps the flag, logs the reason and sends no `in_flight` row
     - `markRecoveryDeferred` sets the flag; any successful guarded recovery clears it
     - Depends on: 10.1, 9.2
-    - Design: section 7 "Safe_Recovery (corrected)", decision table rows 1 to 9
+    - Design: section 7 "Safe_Recovery (corrected)", decision table rows 1 to 9 and 11
     - _Requirements: 5.19, 12.7, 12.8, 12.9, 12.10, 12.11, 12.13, 12.14, 12.15, 12.16, 12.17, 12.18, 12.19, 15.11, 16.7_
 
   - [ ] 10.5 Write protected-entry and Safe_Recovery tests
@@ -368,13 +370,14 @@ Package commands used by checkpoints (real script names from the repository):
     - Receipt_Probe: probe error or a stored hop receipt from the next hop retains the entry and blocks `recoverInFlight`; an `appendDeliveryReceipt` that failed although the write took effect becomes `completed` on the next retry
     - `recoverInFlight`, `listOutgoing` and `getDeliveryReceipts` errors retain all entries, log the kind and send nothing
     - Deferred recovery: `markRecoveryDeferred` with a stuck protected entry sends nothing and resets nothing; after settlement the same pass recovers the unprotected row and sends it once; `ran: false` keeps the flag
+    - Sender-active refusal: with `isActive()` forced true (test hook), a pass reaching step 2 or 2b logs `sender_active`, makes no storage call from the guard, keeps `recoveryDeferred`, retires nothing and sends nothing for the affected rows
     - Depends on: 10.4, 3.3
     - _Requirements: 5.19, 10.18, 10.25, 10.26, 10.27, 10.30, 12.8, 12.9, 12.10, 12.11, 12.13, 12.14, 12.15, 12.16, 12.17, 12.18, 12.19_
 
   - [ ] 10.6 Add shutdown-abort handling, `drain` and `finalizeSettlement` to `sender-loop.ts`
     - Internal shutdown `AbortSignal` passed to the transport as `shutdownSignal`; `drain(timeoutMs)` waits for the active Sender_Operation, fires the signal only when `timeoutMs` elapses, then waits for the aborted send to return; a Settlement in progress is never interrupted; the loop owns no shutdown timer or `shutdownTimeoutMs`
     - `aborted_by_shutdown` handling: no `attemptCount` increment, no backoff, no ledger entry, no failure count, log `messageId` only, one best-effort `updateOutgoingState(messageId, { state: "pending" })` (row stays `in_flight` if it fails or is skipped), start no further row; a complete valid response received before the abort is settled as success
-    - `finalizeSettlement()`: refuses (`refused: true`) while `isActive()`; otherwise one settlement retry, then `safeRecoveryStep(true)` (pass gate lifted); when no entry is unsettled it still calls `guardedRecoverInFlight` so a row left `in_flight` by a failed targeted restore or deferred recovery is restored; it never calls `recoverInFlight` while a protected entry remains; returns `unsettledEntries`, `recoveryRan`, `storageError`
+    - `finalizeSettlement()`: refuses (`refused: true`) while `isActive()`; otherwise one settlement retry, then `safeRecoveryStep(true)` (pass gate lifted); when no entry is unsettled it still calls `guardedRecoverInFlight(storage, ledger, clock, log, () => isActive())` (the guard also refuses with `sender_active` if an operation is active) so a row left `in_flight` by a failed targeted restore or deferred recovery is restored; it never calls `recoverInFlight` while a protected entry remains; returns `unsettledEntries`, `recoveryRan`, `storageError`
     - Depends on: 10.4
     - Design: section 7 shutdown variant, `drain` and `finalizeSettlement`
     - _Requirements: 5.16, 5.17, 5.18, 14.3, 14.4, 3.12_
@@ -443,7 +446,7 @@ Package commands used by checkpoints (real script names from the repository):
 
 - [ ] 13. Startup sequence, application composition and CLI entry
   - [ ] 13.1 **[USES listOutgoing]** Implement `runStartupRecovery` in `recovery.ts`
-    - Order: `reconstructProtectedEntries`, `sender.retrySettlement()` (no transport call), then if no protected entry remains `recoverInFlight` through `guardedRecoverInFlight` and log the recovered count, otherwise skip it and call `sender.markRecoveryDeferred()`
+    - Order: `reconstructProtectedEntries`, `sender.retrySettlement()` (no transport call), then if no protected entry remains `recoverInFlight` through `guardedRecoverInFlight(storage, ledger, clock, log, () => false)` (the sender is not started) and log the recovered count, otherwise skip it and call `sender.markRecoveryDeferred()`
     - `listOutgoing` or `getDeliveryReceipts` error returns `{ ok: false }` without any `recoverInFlight` call; `recoverInFlight` error returns `{ ok: false }`
     - Depends on: 10.6, 9.2
     - Design: section 6a `runStartupRecovery`, "Startup sequence"

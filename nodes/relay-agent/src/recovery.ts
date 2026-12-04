@@ -10,6 +10,7 @@ import type { OutcomeLedger } from "./outcome-ledger.js";
 
 /** Minimal logger used by the Recovery_Module. Fields never contain payloads or key material. */
 export interface RecoveryLogger {
+  info(message: string, fields?: Record<string, unknown>): void;
   warn(message: string, fields?: Record<string, unknown>): void;
 }
 
@@ -107,4 +108,88 @@ export function reconstructProtectedEntries(
 
   const protectedTotal = ledger.entries().filter((e) => ledger.isProtected(e.messageId)).length;
   return { ok: true, value: { protectedCreated: found.length, protectedTotal, unprotectedInFlight } };
+}
+
+export type GuardedRecoveryResult =
+  | { ran: true; recovered: number }
+  | {
+      ran: false;
+      reason: "sender_active" | "protected_entries" | "scan_error" | "recover_error";
+      error?: RecoveryScanError | StorageError["kind"];
+    };
+
+/**
+ * The only function in the agent that calls `storage.recoverInFlight()` (Requirements 12.11, 16.5, 16.6, 16.11).
+ *
+ * Evaluation order:
+ * 1. If `isSenderActive()` is true it returns `{ ran: false, reason: "sender_active" }` with zero storage
+ *    calls and no ledger change. A throwing predicate is treated as active.
+ * 2. Runs `reconstructProtectedEntries`, so protection is read from persistent storage and an empty
+ *    ledger is never taken as proof that no protected entry exists. A scan error returns
+ *    `{ ran: false, reason: "scan_error" }` and `recoverInFlight` is not called.
+ * 3. If the ledger holds any protected entry (existing or newly reconstructed) it returns
+ *    `{ ran: false, reason: "protected_entries" }` and `recoverInFlight` is not called.
+ * 4. Otherwise it calls `recoverInFlight` once. A failure returns `{ ran: false, reason: "recover_error" }`.
+ *
+ * The guard never retires, resets or mutates a ledger entry and never throws. Logs carry only counts
+ * and reasons.
+ */
+export function guardedRecoverInFlight(
+  storage: Storage,
+  ledger: OutcomeLedger,
+  clock: () => number,
+  log: RecoveryLogger,
+  isSenderActive: () => boolean,
+): GuardedRecoveryResult {
+  let active: boolean;
+  try {
+    active = isSenderActive();
+  } catch {
+    active = true;
+  }
+  if (active) {
+    log.warn("guarded recovery blocked: sender operation active", { reason: "sender_active" });
+    return { ran: false, reason: "sender_active" };
+  }
+
+  let scan: ReturnType<typeof reconstructProtectedEntries>;
+  try {
+    scan = reconstructProtectedEntries(storage, ledger, clock, log);
+  } catch {
+    log.warn("guarded recovery blocked: scan threw", { reason: "scan_error" });
+    return { ran: false, reason: "scan_error" };
+  }
+  if (!scan.ok) {
+    log.warn("guarded recovery blocked: scan failed", {
+      reason: "scan_error",
+      step: scan.error.step,
+      kind: scan.error.kind,
+    });
+    return { ran: false, reason: "scan_error", error: scan.error };
+  }
+
+  if (ledger.hasProtected()) {
+    log.warn("guarded recovery blocked: protected entries exist", {
+      reason: "protected_entries",
+      protectedTotal: scan.value.protectedTotal,
+      protectedCreated: scan.value.protectedCreated,
+    });
+    return { ran: false, reason: "protected_entries" };
+  }
+
+  try {
+    const recovered = storage.recoverInFlight();
+    if (!recovered.ok) {
+      log.warn("guarded recovery failed: recoverInFlight returned an error", {
+        reason: "recover_error",
+        kind: recovered.error.kind,
+      });
+      return { ran: false, reason: "recover_error", error: recovered.error.kind };
+    }
+    log.info("guarded recovery reset in_flight rows", { recovered: recovered.value.recovered });
+    return { ran: true, recovered: recovered.value.recovered };
+  } catch {
+    log.warn("guarded recovery failed: recoverInFlight threw", { reason: "recover_error" });
+    return { ran: false, reason: "recover_error" };
+  }
 }

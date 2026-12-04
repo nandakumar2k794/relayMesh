@@ -313,6 +313,18 @@
         "chatSessionId": "sess_42aa94fd-6028-4719-bd5c-fbcdf7d49d83",
         "timestamp": 1796388020545
       }
+    ],
+    "9.2 Implement `guardedRecoverInFlight` in `recovery.ts`": [
+      {
+        "executionId": "d2cb6565-89b3-4b6f-bbd6-3d60f6a3efd8",
+        "chatSessionId": "sess_42aa94fd-6028-4719-bd5c-fbcdf7d49d83",
+        "timestamp": 1796388134917
+      },
+      {
+        "executionId": "d2cb6565-89b3-4b6f-bbd6-3d60f6a3efd8",
+        "chatSessionId": "sess_42aa94fd-6028-4719-bd5c-fbcdf7d49d83",
+        "timestamp": 1796388770536
+      }
     ]
   }
 }
