@@ -266,7 +266,7 @@ export interface LedgerEntry {
     | { kind: "success"; receipt: DeliveryReceipt; nextHopNodeId: NodeId }
     | { kind: "failure"; patch: OutgoingStatePatch };
   ops: { receiptPersistence?: SettlementOpStatus; historyPersistence?: SettlementOpStatus; stateUpdate: SettlementOpStatus };
-  unsettledPasses: number; // incremented once per pass this entry stays unsettled
+  unsettledPasses: number; // incremented once per pass this entry is unsettled after the pass's Settlement attempt; the creating pass counts as the first (0 at create(), 1 after a failed immediate attempt)
 }
 
 export class OutcomeLedger {
@@ -408,9 +408,9 @@ export interface FinalizeResult {
 
 One pass, in order (Requirement 5.1, 12.6):
 
-1. **Settlement retry** (`retrySettlement()`) — this is where protected entries retained or reconstructed at startup are settled on the loop's first pass (and on every later pass). For every `ledger.entries()` still unsettled, attempt the next `pending` op (Requirement 12.3/12.4): for a success entry, `appendDeliveryReceipt` → `appendForwardingHistory` → `updateOutgoingState({ state: "done" })`, stopping at the first error and leaving later ops `pending`; for a failure entry, `updateOutgoingState(patch)`. An entry with all ops `completed` is retired immediately. An entry still unsettled after this step has its `unsettledPasses` incremented.
-2. **Safe_Recovery step** — runs between the settlement retry and step 3, so no Sender_Operation is active (Requirement 12.8, 12.11); the loop passes `() => isActive()` to `guardedRecoverInFlight`, which refuses with `sender_active` if that is nevertheless true. It follows the decision table and pseudocode in "Safe_Recovery" below. It never retires an entry whose `receiptPersistence` is `completed`, and it never calls `recoverInFlight` except through `guardedRecoverInFlight`.
-   **2b. Deferred-recovery step** — runs only while `recoveryDeferred` is set and the ledger has no unsettled entry. It calls `guardedRecoverInFlight`. On `ran: true` it clears `recoveryDeferred`, so the unprotected `in_flight` rows left by a skipped startup recovery become `pending` and step 3 sends them in this same pass. On `ran: false` (reason `sender_active`, `protected_entries`, `scan_error` or `recover_error`) it keeps the flag, logs the reason and sends nothing for those rows (they stay `in_flight`, so `listPendingOutgoing` does not return them). A successful `guardedRecoverInFlight` from any other call site also clears the flag.
+1. **Settlement retry** (`retrySettlement()`) — this is where protected entries retained or reconstructed at startup are settled on the loop's first pass (and on every later pass). For every `ledger.entries()` still unsettled, attempt the next `pending` op (Requirement 12.3/12.4): for a success entry, `appendDeliveryReceipt` → `appendForwardingHistory` → `updateOutgoingState({ state: "done" })`, stopping at the first error and leaving later ops `pending`; for a failure entry, `updateOutgoingState(patch)`. An entry with all ops `completed` is retired immediately. An entry still unsettled after this step has its `unsettledPasses` incremented and, in the same step, one error-level log is emitted for it (see "Pass counting and failure logging" below). Step 3 applies the same accounting to the immediate Settlement attempt of an entry created in that pass.
+2. **Safe_Recovery step** — runs between the settlement retry and step 3, so no Sender_Operation is active (Requirement 12.8, 12.11); the loop passes `() => this.isActive()` to `guardedRecoverInFlight`, which refuses with `sender_active` if that is true. At this point `isActive()` is false, because `activeOperations` is held only inside `send()` and inside settlement operations, never across the pass; the predicate therefore means "no other Sender_Operation is active", and `sender_active` is a defensive refusal. It follows the decision table and pseudocode in "Safe_Recovery" below. It never retires a Protected_Entry (an entry whose `receiptPersistence` is `completed`): such an entry is completed only by the next Settlement retry. It never calls `recoverInFlight` except through `guardedRecoverInFlight`.
+   **2b. Deferred-recovery step** — runs only while `recoveryDeferred` is set and the ledger has no unsettled entry. It calls `guardedRecoverInFlight` with the same `() => this.isActive()` predicate, which is likewise false at this point. On `ran: true` it clears `recoveryDeferred`, so the unprotected `in_flight` rows left by a skipped startup recovery become `pending` and step 3 sends them in this same pass. On `ran: false` (reason `sender_active`, `protected_entries`, `scan_error` or `recover_error`) it keeps the flag, logs the reason and sends nothing for those rows (they stay `in_flight`, so `listPendingOutgoing` does not return them). A successful `guardedRecoverInFlight` from any other call site also clears the flag.
 3. **New sends** — `listPendingOutgoing()`, filter `nextAttemptAt <= now`, process one row at a time in the returned order (5.1, 5.12). A row whose `messageId` currently has an unsettled Ledger_Entry is skipped (Requirement 12.7 — never resend while a receipt awaits local settlement). For each eligible row:
    - look up the Bundle (`getBundle`) and the neighbor URL (registry by `nextHopNodeId`);
    - if the Bundle is missing/errored → record as a temporary failure (5.10);
@@ -419,9 +419,9 @@ One pass, in order (Requirement 5.1, 12.6):
    - otherwise `updateOutgoingState({ state: "in_flight" })`, then call the transport. On an error updating to `in_flight`, skip the row this pass (5.2).
    - Before each row, and again before each `in_flight` update, check the scheduling-stopped flag; if set, start no further row.
    - A protected message is never sent: its row is `in_flight` (not returned by `listPendingOutgoing`) and its `messageId` has an unsettled ledger entry (skipped above). Two independent guards.
-   - On transport success: create a success Ledger_Entry and immediately attempt its ops in order (same code path as step 1). This also applies when a shutdown abort fires after the complete response arrived (see "Shutdown abort handling").
+   - On transport success: create a success Ledger_Entry and immediately attempt its ops in order (same code path as step 1). If the entry is still unsettled after that immediate attempt, the creating pass counts as the first unsettled pass: `unsettledPasses` becomes 1 and the error-level log is emitted (see "Pass counting and failure logging"). This also applies when a shutdown abort fires after the complete response arrived (see "Shutdown abort handling").
    - On `aborted_by_shutdown`: create no Ledger_Entry, do not increment `attemptCount`, compute no `nextAttemptAt`, count no failure and log only `messageId` at info level. The row stays `in_flight`. The loop makes one best-effort targeted restore, `updateOutgoingState(messageId, { state: "pending" })`, which leaves `attemptCount` and `nextAttemptAt` unchanged. If that write fails or is skipped, the row stays `in_flight` and is restored by `finalizeSettlement()` (when no protected entry exists) or by the next start's `recoverInFlight`. The pass then ends without starting further rows.
-   - On transport failure (`temporary` or `permanent`): compute `attemptCount + 1` and either a `pending` patch with `nextAttemptAt = now + backoffDelay(attemptCount+1)` or, if `attemptCount + 1 >= maxAttempts` (or the failure was permanent), a `failed` patch — create a failure Ledger_Entry and immediately attempt its op.
+   - On transport failure (`temporary` or `permanent`): compute `attemptCount + 1` and either a `pending` patch with `nextAttemptAt = now + backoffDelay(attemptCount+1)` or, if `attemptCount + 1 >= maxAttempts` (or the failure was permanent), a `failed` patch — create a failure Ledger_Entry and immediately attempt its op. If that op fails, the creating pass counts as the first unsettled pass, exactly as for a success entry.
    - An unexpected thrown exception at any point after the row became `in_flight` is caught and treated as a temporary failure with reason `internal_error` (5.15).
 
 `backoffDelay(n) = Math.min(backoffBaseMs * 2 ** (n - 1), backoffMaxMs)` is a standalone pure function, unit- and property-tested against the worked example table in Requirement 5.
@@ -444,22 +444,37 @@ Scheduling: `start()` arms a timer that calls `runPass()` and, on completion, re
 
 A is the safest choice. Delaying an unprotected entry costs nothing: its row stays `in_flight`, nothing is lost and nothing is resent. A protected entry that cannot settle means Node_Storage is rejecting writes, in which case unprotected entries could not be settled either. The ledger skip in step 3 (Requirement 12.7) remains as a second line of defense. An empty ledger at process start proves nothing, because a crash discards the ledger but not the stored receipts. Startup therefore reconstructs protected entries from storage first, and `recoverInFlight` is allowed only when none remain (the same rule at startup, in the loop and at shutdown, enforced in one place by `guardedRecoverInFlight`).
 
-**Maximum settlement-pass policy.** `Max_Settlement_Passes` (3) gates only the *recovery attempt*; it is never an expiry for Settlement itself.
+**Maximum settlement-pass policy.** `Max_Settlement_Passes` is the exported constant `MAX_SETTLEMENT_PASSES = 3` in `sender-loop.ts`. It is not an `Agent_Config` field. It is only the recovery-eligibility threshold: it gates whether an *unprotected* entry may be retired through a recovery attempt. It is never an expiry for Settlement itself, it does not gate the Receipt_Probe (see row 3), and it does not suppress or delay error-level logging.
 
-- Protected entry (receipt persisted): Settlement is retried on every pass with no upper bound, and `unsettledPasses` keeps counting. Reaching 3 does nothing except log each further failed pass at error level (Requirement 12.13). The entry is never retired, `recoverInFlight` is not called, and no send occurs.
-- Unprotected entry: recovery is attempted once `unsettledPasses >= 3`, under the table below. If recovery cannot establish a safe state, the entry is retained and Settlement retries continue.
+**Pass counting and failure logging (resolved decision; Requirement 12.8, 12.13).**
+
+- **Counting.** The pass in which a Ledger_Entry is created and its first immediate Settlement attempt fails counts as the first unsettled pass. `unsettledPasses` is incremented exactly once per pass in which the entry is unsettled after that pass's Settlement attempt. The creating pass's attempt happens in step 3 and the later passes' attempts happen in step 1.
+- **Eligibility.** At `unsettledPasses >= 3` an unprotected entry is eligible for the recovery attempt in that same pass, after the step 1 Settlement retry and before `listPendingOutgoing` (step 2), still subject to the decision table rows, the guard and the Receipt_Probe. Recovery eligibility therefore starts in pass 3, not pass 4.
+- **Logging.** Every failed settlement pass is logged at error level, from the first failed pass, once for each entry that remains unsettled after that pass's Settlement attempt, for protected and unprotected entries alike, with exactly the fields `messageId`, `unsettledPasses` and `protected` (no payload, no exception message). The constant 3 never suppresses or delays this log. The per-operation `warn` logs may remain as they are.
+
+Worked timeline for an unprotected success entry whose `appendDeliveryReceipt` keeps failing (clean probe, no protected entry anywhere):
+
+| Pass | Where the Settlement attempt runs | Result | `unsettledPasses` | Error log | Recovery |
+|---|---|---|---|---|---|
+| 1 | step 3 (creating pass, immediate attempt) | fails | 1 | yes | not eligible (step 2 already ran) |
+| 2 | step 1 retry | fails | 2 | yes | not eligible |
+| 3 | step 1 retry | fails | 3 | yes | eligible now: step 2 runs the guarded recovery (rows 3 to 5) in this pass |
+| 4 and later | step 1 retry | fails or succeeds | 4, 5, ... | yes while it fails | still considered each pass until retired or settled |
+
+- Protected entry (receipt persisted): Settlement is retried on every pass with no upper bound, and `unsettledPasses` keeps counting. Every failed pass is logged at error level (see Logging above), from the first failed pass. Reaching 3 changes nothing for a protected entry. It is never retired by recovery, `recoverInFlight` is not called while it exists, it is never resent, and no send occurs.
+- Unprotected entry: recovery is considered once an entry has `unsettledPasses >= 3`, under the table below. If recovery cannot establish a safe state, the entry is retained and Settlement retries continue. Every failed pass is still logged at error level.
 
 **Decision table** (evaluated once per pass, after the Settlement retry, with no Sender_Operation active):
 
 | # | Entry | `listOutgoing` shows | Other condition | Action |
 |---|---|---|---|---|
-| 1 | any | the entry's intended final state | none | Retire the entry. Log `messageId`. |
+| 1 | unprotected (failure, or success with `receiptPersistence` = `pending`) | the entry's intended final state | none | Retire the entry (`retireAfterSafeRecovery`). Log `messageId`. A Protected_Entry is never retired here, even when its row already shows `done`: the next idempotent Settlement retry (receipt, history, state operations) completes it and retires it normally (Requirement 12.9). |
 | 2 | success, `receiptPersistence` = `completed` | anything else | none | Protected. Retain. Retry the remaining Settlement_Operations every pass. No `recoverInFlight`. No send (Requirement 12.11, 12.17). |
-| 3 | success, `receiptPersistence` = `pending` | row `in_flight` | `getDeliveryReceipts` shows a hop receipt from the next hop, or returns an error | Treat as protected for this pass. Retain. No `recoverInFlight`. No send (Requirement 12.19). |
-| 4 | success, `receiptPersistence` = `pending` | row `in_flight` | receipt probe clean, `unsettledPasses >= 3`, no protected entry exists | Run `recoverInFlight`, then `listOutgoing`. If the row is `pending`: retire, and the row is an ordinary pending row that may be resent (Requirement 12.10). Otherwise retain. |
-| 5 | failure | row `in_flight` | `unsettledPasses >= 3`, no protected entry exists | Run `recoverInFlight`, then `listOutgoing`. If the row is `pending`: retire (Requirement 12.15). Otherwise retain. |
+| 3 | success, `receiptPersistence` = `pending` | row `in_flight` | recovery is about to be considered (some entry has `unsettledPasses >= 3` and no protected entry exists), and `getDeliveryReceipts` shows a hop receipt from the next hop, returns an error or throws. The probe covers every such entry, regardless of its own `unsettledPasses`, because `recoverInFlight` resets ALL `in_flight` rows | Treat as protected for this pass. Retain every entry. No `recoverInFlight`. No send (Requirement 12.19). |
+| 4 | success, `receiptPersistence` = `pending` | row `in_flight` | receipt probe clean, `unsettledPasses >= 3` (reached at the Settlement retry of pass 3, the creating pass counting as pass 1), no protected entry exists | Run `recoverInFlight` in that same pass, then `listOutgoing`. If the row is `pending`: retire, and the row is an ordinary pending row that may be resent (Requirement 12.10). Otherwise retain. |
+| 5 | failure | row `in_flight` | `unsettledPasses >= 3` (pass 3 onward, the creating pass counting as pass 1), no protected entry exists | Run `recoverInFlight` in that same pass, then `listOutgoing`. If the row is `pending`: retire (Requirement 12.15). Otherwise retain. |
 | 6 | any | any | `recoverInFlight` or `listOutgoing` returns an error, or the row is missing | Retain every entry. Log the error kind. No send. Repeat next pass (Requirement 12.18). |
-| 7 | any | any | `unsettledPasses < 3` | Retain. Retry Settlement next pass. |
+| 7 | any | any | `unsettledPasses < 3` (pass 1 or 2, the creating pass counting as pass 1) | Retain. Retry Settlement next pass. The error-level log of the failed pass is still emitted. |
 | 8 | none (startup skipped recovery, `recoveryDeferred` set) | `in_flight` rows without a ledger entry | ledger has no unsettled entry | Step 2b: `guardedRecoverInFlight`. On success the rows become `pending`, the flag clears, step 3 may send them. On any `ran: false` result retain, log, send nothing (Requirement 5.19, 12.14). |
 | 9 | none | `in_flight` row with no valid hop receipt from its `nextHopNodeId` | startup or any `guardedRecoverInFlight` call | Unprotected. Reset to `pending` by `recoverInFlight` once no protected entry exists, then resent (Requirement 16.5, 16.10). |
 | 10 | none (ledger empty or fully settled) | `in_flight` row left by a failed targeted restore (`aborted_by_shutdown`) | `finalizeSettlement` | `guardedRecoverInFlight(…, () => isActive())`, which itself refuses when a Sender_Operation is active (`sender_active`, zero storage calls) or any protected entry exists. On `ran: false` the row stays `in_flight` and the next startup recovers it (Requirement 5.17, 14.4, 16). |
@@ -479,13 +494,16 @@ flowchart TD
     A2 -->|no, running pass| Z2[Nothing to do here. Step 2b handles Recovery_Deferred]
     A2 -->|yes| B[listOutgoing]
     B -->|error| R1[Retain all, log, no send]
-    B --> C{Row shows intended final state?}
-    C -->|yes| D[Retire entry]
-    C -->|no| E{Any protected entry or ambiguous receipt probe?}
-    E -->|yes| F[Retain all. No recoverInFlight. Continue Settlement next pass. Unprotected in_flight rows stay in_flight]
-    E -->|no| G{Any entry with unsettledPasses >= 3?}
+    B --> C{Unprotected entry whose row shows its intended final state?}
+    C -->|yes| D[Retire entry. A protected entry is never retired here; the next Settlement retry completes it]
+    C -->|no| G{Any entry with unsettledPasses >= 3, or finalize?}
+    D --> G
     G -->|no| H[Retain, retry next pass]
-    G -->|yes| I[recoverInFlight, then listOutgoing]
+    G -->|yes| E{Any protected entry?}
+    E -->|yes| F[Retain all. No recoverInFlight. Continue Settlement next pass. Unprotected in_flight rows stay in_flight]
+    E -->|no| P{Receipt probe of EVERY unsettled success entry with pending receipt and in_flight row: ambiguous?}
+    P -->|yes| F
+    P -->|no| I[recoverInFlight, then listOutgoing]
     I -->|error| R1
     I --> J{Row is pending?}
     J -->|yes| K[Retire entry; row may be resent]
@@ -510,15 +528,19 @@ function safeRecoveryStep(finalize: boolean): void { // no Sender_Operation acti
 
   const before = storage.listOutgoing();
   if (!before.ok) { log(before.error.kind); return; }              // row 6
-  for (const e of unsettled) if (showsIntendedFinalState(before.value, e)) ledger.retire(e.messageId); // row 1
+  for (const e of unsettled) {                                     // row 1: unprotected entries only
+    if (!ledger.isProtected(e.messageId) && showsIntendedFinalState(before.value, e)) ledger.retireAfterSafeRecovery(e.messageId);
+  }
 
-  const left = ledger.entries().filter((e) => ledger.isUnsettled(e.messageId));
+  const left = ledger.unsettledEntries();
   const candidates = left.filter((e) => finalize || e.unsettledPasses >= MAX_SETTLEMENT_PASSES);
-  if (candidates.length === 0) return;                             // row 7
-
+  if (candidates.length === 0) return;                             // row 7: unsettledPasses < 3 (the creating pass counted as 1); the gate only decides whether recovery is considered, never whether a failed pass is logged
   if (ledger.hasProtected()) return;                               // row 2
-  for (const e of candidates) {                                    // row 3: receipt probe
-    if (e.outcome.kind === "success" && receiptProbeIsAmbiguous(e)) return;
+
+  for (const e of left) {                                          // row 3: probe EVERY left entry, not only candidates (recoverInFlight resets ALL rows)
+    const row = before.value.find((r) => r.messageId === e.messageId);
+    if (!row) { log("outgoing row missing"); return; }             // row 6: retain every entry
+    if (row.state === "in_flight" && e.outcome.kind === "success" && e.ops.receiptPersistence === "pending" && receiptProbeIsAmbiguous(e)) return;
   }
 
   // Single call site of recoverInFlight. Re-scans storage (reconstructProtectedEntries) and refuses if any entry is protected.
@@ -528,13 +550,16 @@ function safeRecoveryStep(finalize: boolean): void { // no Sender_Operation acti
   if (!after.ok) { log(after.error.kind); return; }                // row 6
   for (const e of candidates) {
     const row = after.value.find((r) => r.messageId === e.messageId);
-    if (row && (showsIntendedFinalState(after.value, e) || row.state === "pending")) ledger.retire(e.messageId); // rows 4, 5
+    if (!row || ledger.isProtected(e.messageId) || !ledger.isUnsettled(e.messageId)) continue; // never retire a Protected_Entry
+    if (showsIntendedFinalState(after.value, e) || row.state === "pending") ledger.retireAfterSafeRecovery(e.messageId); // rows 4, 5
     // else retain; step 3 keeps skipping the messageId while the entry exists
   }
 }
 ```
 
-`receiptProbeIsAmbiguous(e)` returns true when `getDeliveryReceipts(e.messageId)` fails or already contains a hop receipt issued by `e.outcome.nextHopNodeId`. It guards against a `receiptPersistence` call that reported an error although the write took effect. In that case the next Settlement retry succeeds (`INSERT OR IGNORE`) and marks the operation `completed`, which turns the entry into a protected one.
+The Receipt_Probe is not gated by `Max_Settlement_Passes`. It runs whenever recovery is about to consider global `recoverInFlight` (at least one candidate, no protected entry), and it covers every unsettled success entry whose `receiptPersistence` is `pending` and whose row is `in_flight`, whatever that entry's own `unsettledPasses`. The pass gate only decides whether an unprotected entry may be retired through safe recovery.
+
+`receiptProbeIsAmbiguous(e)` returns true when `getDeliveryReceipts(e.messageId)` fails, throws or already contains a hop receipt issued by `e.outcome.nextHopNodeId`. It guards against a `receiptPersistence` call that reported an error although the write took effect. In that case the next Settlement retry succeeds (`INSERT OR IGNORE`) and marks the operation `completed`, which turns the entry into a protected one.
 
 **Shutdown variant (`finalizeSettlement`).** After `drain`, the loop retries Settlement once. It then runs `safeRecoveryStep(true)` with the pass gate lifted (the `unsettledPasses >= 3` condition is ignored, because the process is ending) but with every other rule unchanged. When no entry is unsettled, `safeRecoveryStep(true)` does not return early: it calls `guardedRecoverInFlight` so that a row left `in_flight` by a failed targeted restore, or by a deferred startup recovery, is restored (Requirement 5.17, 14.4). It clears `recoveryDeferred` on success. Every `recoverInFlight` call goes through `guardedRecoverInFlight(…, () => isActive())`, which also refuses with `sender_active` (zero storage calls) if a Sender_Operation is somehow active. While a receipt-protected entry remains unsettled, global `recoverInFlight` is **not** called: the protected row stays `in_flight` (leaving it `in_flight` when storage closes is acceptable), unprotected `in_flight` rows also stay `in_flight`, the entry counts as unsettled, and the exit code stays 2. The next startup does not blindly reset it: it reconstructs a protected entry from the persisted Hop_Receipt, settles it and never resends it. Unprotected rows are recovered by that startup's guarded `recoverInFlight` once no protected entry remains.
 
@@ -764,13 +789,13 @@ function listOutgoing(): StorageResult<OutgoingQueueRow[]> {
 
 ### Property 6: Settlement operations complete in order and are never duplicated
 
-*For any* sequence of up to `Max_Settlement_Passes` consecutive storage-write failures injected on any subset of {Receipt_Persistence, History_Persistence, State_Update} for one send outcome, the Sender_Loop SHALL execute a success outcome's operations in the order Receipt_Persistence, History_Persistence, State_Update, SHALL never start an operation while an earlier one of the same entry is `pending`, SHALL mark the row `"done"` only once Receipt_Persistence has completed, and SHALL NOT issue a second HTTP_Transport call for that `messageId` while any operation remains `pending`, including after `Max_Settlement_Passes` has been reached.
+*For any* sequence of up to `Max_Settlement_Passes` consecutive failing passes (the creating pass counting as the first) with storage-write failures injected on any subset of {Receipt_Persistence, History_Persistence, State_Update} for one send outcome, the Sender_Loop SHALL execute a success outcome's operations in the order Receipt_Persistence, History_Persistence, State_Update, SHALL never start an operation while an earlier one of the same entry is `pending`, SHALL mark the row `"done"` only once Receipt_Persistence has completed, and SHALL NOT issue a second HTTP_Transport call for that `messageId` while any operation remains `pending`, including once `unsettledPasses` has reached `Max_Settlement_Passes`. For every failing pass the Sender_Loop SHALL also emit exactly one error-level log per entry that remains unsettled, from the first failing pass, with the fields `messageId`, `unsettledPasses` and `protected`.
 
 **Validates: Requirements 5.4, 5.13, 10.10, 12.3, 12.4, 12.7, 12.17**
 
 ### Property 9: A persisted Hop_Receipt protects its entry from retirement, recovery and resend
 
-*For any* success outcome whose Receipt_Persistence completed, and *for any* schedule of failures injected into History_Persistence, State_Update, `listOutgoing`, `recoverInFlight` and `getDeliveryReceipts` over any number of passes (including more than `Max_Settlement_Passes`), the Sender_Loop SHALL keep the Ledger_Entry until all its operations are `completed`, SHALL NOT call `recoverInFlight` while that entry exists, SHALL NOT call the HTTP_Transport for its `messageId`, and SHALL write the row `"done"` on the first pass in which the remaining operations succeed. *For any* success entry whose Receipt_Persistence is still `pending` and whose probe finds no stored hop receipt, retirement SHALL occur only after `recoverInFlight` succeeded and `listOutgoing` shows the row `"pending"`, or after `listOutgoing` shows the intended final state.
+*For any* success outcome whose Receipt_Persistence completed, and *for any* schedule of failures injected into History_Persistence, State_Update, `listOutgoing`, `recoverInFlight` and `getDeliveryReceipts` over any number of passes (including more than `Max_Settlement_Passes` failing passes, the creating pass counting as the first), the Sender_Loop SHALL keep the Ledger_Entry until all its operations are `completed`, SHALL NOT call `recoverInFlight` while that entry exists, SHALL NOT call the HTTP_Transport for its `messageId`, SHALL log every failed pass for it at error level from the first failed pass (not only after `unsettledPasses` reaches `Max_Settlement_Passes`), and SHALL write the row `"done"` on the first pass in which the remaining operations succeed. *For any* success entry whose Receipt_Persistence is still `pending` and whose probe finds no stored hop receipt, retirement SHALL occur only after `recoverInFlight` succeeded and `listOutgoing` shows the row `"pending"`, or after `listOutgoing` shows the intended final state.
 
 **Validates: Requirements 10.18, 10.26, 10.27, 10.38, 12.7, 12.8, 12.9, 12.10, 12.11, 12.13, 12.17, 12.18, 12.19**
 
@@ -807,7 +832,7 @@ All error handling funnels through two typed shapes already introduced above: `S
 - **Startup and shutdown failures exit the process with a documented code** (1, for startup validation/identity/storage/listen failures; 2, for a forced-abort or incomplete settle-and-recover shutdown; 0 for a clean shutdown) so an external process supervisor can distinguish configuration problems from transient trouble.
 - **Recovery never runs blind (Requirement 12.11, 12.18, 16.8).** A failing `listOutgoing` or `getDeliveryReceipts` call means protection is unknown. At startup this fails startup (exit code 1, storage closed, `recoverInFlight` not called). In the loop it retains all entries, logs the error kind and `messageId`, and retries next pass. At shutdown it skips recovery and records `storage_error` (exit code 2).
 - **Unusable receipts are not errors.** A stored receipt with the wrong issuer, wrong type or failing `validateDeliveryReceipt` makes the row unprotected and is logged at warn level with `messageId` only. A storage error while reading receipts is an error (above).
-- **A protected entry that cannot settle is retained.** The row stays `in_flight`, the entry stays in the ledger, nothing is resent or reset, and every pass logs the error at error level. Startup continues (listen, sender start) with `recoveryDeferred` set. Shutdown exits with code 2.
+- **A protected entry that cannot settle is retained.** The row stays `in_flight`, the entry stays in the ledger, nothing is resent or reset, and every failed pass logs the error at error level from the first failed pass, with `messageId`, `unsettledPasses` and `protected` (an unprotected entry is logged the same way; `Max_Settlement_Passes` only gates recovery eligibility). Startup continues (listen, sender start) with `recoveryDeferred` set. Shutdown exits with code 2.
 - **Fastify-level errors are normalized.** The custom error handler and not-found handler (errors.ts + routes.ts) guarantee that *every* non-2xx response — even one Fastify raises before a route handler runs — is a valid `ErrorEnvelope` with `Content-Type: application/json` (Requirement 9.1, 9.2).
 - **No sensitive data crosses an error boundary.** `message` strings are built from known, bounded fields only (error kind, field path) — never `payload`, stack traces, or key material (9.4, 9.6, 7.9); this is enforced by construction (the functions that build envelopes never receive the Bundle `payload` or the `NodeIdentity`'s private material as an argument).
 - **Partial writes never happen.** Every Node_Storage write that must be all-or-nothing already is, inside S1 (`enqueueOutgoing`/`enqueueIncoming`). Where S1 offers no cross-call transaction (Settlement_Operations), the agent's own Outcome_Ledger is the compensating mechanism (Requirement 12), not a retried multi-statement transaction.
@@ -818,7 +843,7 @@ All error handling funnels through two typed shapes already introduced above: `S
 
 - `config.ts`: every validation failure in Requirement 1.4 (one test per invalid field), CLI-over-env precedence, defaults.
 - `transport.ts`: `classify(status, body)` pure function — table-driven unit tests for every status class in Requirement 3, plus the dedicated Property 5 test below.
-- `outcome-ledger.ts`: create/retire/markOpCompleted semantics, `isUnsettled`, `unsettledPasses` increment.
+- `outcome-ledger.ts`: create/retire/markOpCompleted semantics, `isUnsettled`, `unsettledPasses` increment (the creating pass's failed immediate attempt gives 1, each later failed retry adds 1).
 - `message-builder.ts`: default application, field allow-list rejection, neighbor-membership check.
 - `errors.ts`/Fastify integration: each documented Fastify-level mapping (invalid JSON, oversized body, unknown route, unsupported content type).
 - `storage/bundle-ops.ts` (core, Requirement 15.10): `listOutgoing` returns all four states; ordering; empty queue; `listPendingOutgoing` still filters to `pending` only; the existing `public-api` test gains a check that `listOutgoing` is present on the object `openStorage` returns.
@@ -830,7 +855,7 @@ All error handling funnels through two typed shapes already introduced above: `S
 - Shutdown abort tests (injected clock, stub neighbor that holds the response): (a) the abort fires while the response is pending: the sender row ends `pending` with unchanged `attemptCount` and `nextAttemptAt`, no Ledger_Entry, no failure logged, and the stub saw one request; (b) a complete valid receipt arrives before the abort takes effect: the row reaches `done` and a hop receipt is stored; (c) a normal timeout and a connection refusal still yield `temporary` `timeout` and `connection_error` while a shutdown signal exists but has not fired.
 - Shutdown order tests with recording fakes: calls occur in the order `stopScheduling`, `fastify.close`, `drain`, `finalizeSettlement`, `storage.close`; `storage.close` is never called while `isActive()` is true; the timeout value passed to `drain` derives from the coordinator's `shutdownTimeoutMs` budget; exit code is 0 clean, 2 on forced abort or unsettled entries, and a second signal exits 2 immediately.
 - Startup order tests with recording fakes: `recoverInFlight` precedes `listen`, and `listen` precedes `sender.start`; when `listen` rejects (port in use), no pass runs, no HTTP request is sent, Fastify is closed, storage is closed after it, and the result is exit code 1.
-- Safe_Recovery tests (Storage test double): a success entry with `receiptPersistence` completed and a failing State_Update is retained for more than 3 passes, `recoverInFlight` is never called, no second send occurs, and the row reaches `done` when writes recover; an unprotected entry (receipt write failing) is recovered, retired and resent only after `recoverInFlight` and `listOutgoing` confirm `pending`; with one protected and one unprotected entry stuck, `recoverInFlight` is not called until the protected entry settles.
+- Safe_Recovery tests (Storage test double): a success entry with `receiptPersistence` completed and a failing State_Update is retained for more than 3 failing passes (the creating pass counting as the first), `recoverInFlight` is never called, no second send occurs, every failed pass is logged at error level from the first failed pass with `unsettledPasses` 1, 2, 3, 4, ..., and the row reaches `done` when writes recover; an unprotected entry (receipt write failing) logs the same way, is not recovered in pass 1 or 2, becomes eligible for recovery in pass 3 after the Settlement retry, and is retired and resent only after `recoverInFlight` and `listOutgoing` confirm `pending`; with one protected and one unprotected entry stuck, `recoverInFlight` is not called until the protected entry settles.
 - **Process-restart tests** (real temp-file SQLite, real `app.stop()`/`createApp()` cycle, or a child process killed between steps, with a Storage wrapper that fails chosen writes):
   - Crash after Hop_Receipt persisted, forwarding history and `done` not written: restart reconstructs a protected entry, `recoverInFlight` is not called while Settlement fails, the stub neighbor receives zero requests for that `messageId`, and once writes succeed the row is `done` with one history row and the stored receipt unchanged.
   - Same, but with a crash after history and before `done`: the row ends `done`, one history row.

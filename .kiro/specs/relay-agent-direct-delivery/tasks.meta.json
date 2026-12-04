@@ -356,6 +356,76 @@
         "chatSessionId": "sess_42aa94fd-6028-4719-bd5c-fbcdf7d49d83",
         "timestamp": 1796389497367
       }
+    ],
+    "10.1 **[USES listOutgoing]** Implement `sender-loop.ts`: pass, settlement and failure classification": [
+      {
+        "executionId": "a2841127-4518-4c00-b2b2-9c8eb97b4f7a",
+        "chatSessionId": "sess_42aa94fd-6028-4719-bd5c-fbcdf7d49d83",
+        "timestamp": 1796389993025
+      },
+      {
+        "executionId": "a2841127-4518-4c00-b2b2-9c8eb97b4f7a",
+        "chatSessionId": "sess_42aa94fd-6028-4719-bd5c-fbcdf7d49d83",
+        "timestamp": 1796390840617
+      }
+    ],
+    "10.2 Write sender pass and backoff tests": [
+      {
+        "executionId": "35ec21b1-472c-4959-91a2-82c0f1ec1ac6",
+        "chatSessionId": "sess_42aa94fd-6028-4719-bd5c-fbcdf7d49d83",
+        "timestamp": 1796390988989
+      },
+      {
+        "executionId": "35ec21b1-472c-4959-91a2-82c0f1ec1ac6",
+        "chatSessionId": "sess_42aa94fd-6028-4719-bd5c-fbcdf7d49d83",
+        "timestamp": 1796391409017
+      }
+    ],
+    "10.3 Write settlement idempotency and partial-write tests": [
+      {
+        "executionId": "96077603-d6ea-4df5-a803-d01244f40d76",
+        "chatSessionId": "sess_42aa94fd-6028-4719-bd5c-fbcdf7d49d83",
+        "timestamp": 1796391600704
+      },
+      {
+        "executionId": "96077603-d6ea-4df5-a803-d01244f40d76",
+        "chatSessionId": "sess_42aa94fd-6028-4719-bd5c-fbcdf7d49d83",
+        "timestamp": 1796391908718
+      }
+    ],
+    "10.4 **[USES listOutgoing]** Add Safe_Recovery step and deferred recovery to `sender-loop.ts`": [
+      {
+        "executionId": "82e3d1d6-35ef-4f4c-a234-beecf2630612",
+        "chatSessionId": "sess_42aa94fd-6028-4719-bd5c-fbcdf7d49d83",
+        "timestamp": 1796392043037
+      },
+      {
+        "executionId": "82e3d1d6-35ef-4f4c-a234-beecf2630612",
+        "chatSessionId": "sess_42aa94fd-6028-4719-bd5c-fbcdf7d49d83",
+        "timestamp": 1796393053362
+      },
+      {
+        "executionId": "b70de608-64b1-4d7d-9636-6de949485131",
+        "chatSessionId": "sess_42aa94fd-6028-4719-bd5c-fbcdf7d49d83",
+        "timestamp": 1796394050637
+      },
+      {
+        "executionId": "b70de608-64b1-4d7d-9636-6de949485131",
+        "chatSessionId": "sess_42aa94fd-6028-4719-bd5c-fbcdf7d49d83",
+        "timestamp": 1796394604585
+      }
+    ],
+    "10.5 Write protected-entry and Safe_Recovery tests": [
+      {
+        "executionId": "c6616304-f1dd-4ae0-bcb4-99851f42a6d0",
+        "chatSessionId": "sess_42aa94fd-6028-4719-bd5c-fbcdf7d49d83",
+        "timestamp": 1796394660484
+      },
+      {
+        "executionId": "51a292c2-ed1a-4d70-947e-60bdb61b5a59",
+        "chatSessionId": "sess_42aa94fd-6028-4719-bd5c-fbcdf7d49d83",
+        "timestamp": 1796395546356
+      }
     ]
   }
 }

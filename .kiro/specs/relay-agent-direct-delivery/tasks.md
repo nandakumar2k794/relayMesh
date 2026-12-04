@@ -322,10 +322,10 @@ Package commands used by checkpoints (real script names from the repository):
     - _Requirements: 12.11, 16.5, 16.6, 16.8, 16.11, 10.27_
 
 - [ ] 10. Sender_Loop
-  - [ ] 10.1 **[USES listOutgoing]** Implement `sender-loop.ts`: pass, settlement and failure classification
+  - [x] 10.1 **[USES listOutgoing]** Implement `sender-loop.ts`: pass, settlement and failure classification
     - Pure `backoffDelay(n) = min(backoffBaseMs * 2^(n-1), backoffMaxMs)` and a pure failure classifier (increment `attemptCount` once; `failed` at `maxAttempts` or on permanent failure with `nextAttemptAt` unchanged; otherwise `pending` with `nextAttemptAt = now + backoffDelay`)
     - `SenderLoop` with `start`, `retrySettlement`, `runPass`, `isActive`, `markRecoveryDeferred` (state only in this task), `stopScheduling`; one pass at a time; next pass `pollIntervalMs` after the previous one finishes
-    - Pass step 1 (`retrySettlement`): every unsettled entry resumes at its first `pending` operation in the order `appendDeliveryReceipt`, `appendForwardingHistory({ messageId, forwardedToNodeId: nextHopNodeId, forwardTime: now })`, `updateOutgoingState(done)`; stops at the first error; retires entries whose operations are all `completed`; increments `unsettledPasses` for entries that remain; failure entries retry the stored patch unchanged
+    - Pass step 1 (`retrySettlement`): every unsettled entry resumes at its first `pending` operation in the order `appendDeliveryReceipt`, `appendForwardingHistory({ messageId, forwardedToNodeId: nextHopNodeId, forwardTime: now })`, `updateOutgoingState(done)`; stops at the first error; retires entries whose operations are all `completed`; after each Settlement attempt increments `unsettledPasses` once for every entry that remains unsettled and logs that failed pass at error level (`messageId`, `unsettledPasses`, `protected`; no payload or exception message), from the first failed pass and for protected and unprotected entries alike; the pass that creates a Ledger_Entry counts as the first unsettled pass, so the immediate Settlement attempt in step 3 applies the same increment and log when it fails (creating pass gives `unsettledPasses` 1, the next failed retry 2, the next 3); failure entries retry the stored patch unchanged
     - Pass step 3: `listPendingOutgoing`, rows with `nextAttemptAt <= now`, one row at a time; skip a row whose `messageId` has an unsettled entry; `getBundle` missing or errored is a temporary failure; unknown `nextHopNodeId` or expired Bundle goes straight to `failed` with `attemptCount` unchanged and no transport call; `updateOutgoingState(in_flight)` before the transport call, row skipped when that write fails; success creates a success ledger entry (then settles immediately through the step 1 code path); failure creates a failure entry computed once; unexpected exception after `in_flight` becomes a temporary `internal_error`; a row reaching `failed` is logged with `messageId`, neighbor, attempt count and reason; payload is never logged
     - Accept a hop receipt only when the transport validated `issuingNodeId == nextHopNodeId`; `duplicate` is informational only
     - Steps 2 and 2b (recovery) and `drain` and `finalizeSettlement` are added in tasks 10.4 and 10.6; the scheduling-stopped flag is checked before each row and before each `in_flight` update
@@ -333,7 +333,7 @@ Package commands used by checkpoints (real script names from the repository):
     - Design: section 7 (pass steps 1 and 3), backoff function
     - _Requirements: 5.1, 5.2, 5.3, 5.4, 5.5, 5.6, 5.7, 5.8, 5.9, 5.10, 5.11, 5.12, 5.13, 5.14, 5.15, 12.2, 12.3, 12.4, 12.5, 12.6, 12.7, 13.8, 13.9, 13.10, 15.11_
 
-  - [ ] 10.2 Write sender pass and backoff tests
+  - [x] 10.2 Write sender pass and backoff tests
     - File: `src/__tests__/sender-pass.test.ts`
     - Backoff worked example: failures 1 to 8 with base 1000, max 60000, `maxAttempts` 8 produce the delays 1000, 2000, 4000, 8000, 16000, 32000, 60000 and `failed` with `nextAttemptAt` unchanged (manual clock)
     - Permanent failure goes to `failed` with `attemptCount + 1`; expired Bundle and unknown neighbor go to `failed` with `attemptCount` unchanged and no transport call; `getBundle` missing or error is a temporary failure; `in_flight` write failure skips the row; thrown exception becomes `internal_error`
@@ -343,7 +343,7 @@ Package commands used by checkpoints (real script names from the repository):
     - Depends on: 10.1, 3.3
     - _Requirements: 5.1, 5.2, 5.4, 5.5, 5.6, 5.7, 5.8, 5.9, 5.10, 5.12, 5.13, 5.14, 5.15, 10.6, 10.12, 10.20_
 
-  - [ ] 10.3 Write settlement idempotency and partial-write tests
+  - [x] 10.3 Write settlement idempotency and partial-write tests
     - File: `src/__tests__/sender-settlement.test.ts`
     - Failing-storage double fails `appendForwardingHistory` once, then the final `updateOutgoingState` once, then `appendDeliveryReceipt` once, on separate runs: each operation's status changes independently; already completed operations are not repeated; the row reaches `done` without a second HTTP send
     - Operation order: no operation starts while an earlier one is `pending`; a row is never `done` without a stored Hop_Receipt
@@ -352,19 +352,19 @@ Package commands used by checkpoints (real script names from the repository):
     - Depends on: 10.1, 3.3
     - _Requirements: 10.10, 12.1, 12.2, 12.3, 12.4, 12.5, 12.6, 12.7, 13.9_
 
-  - [ ] 10.4 **[USES listOutgoing]** Add Safe_Recovery step and deferred recovery to `sender-loop.ts`
-    - Pass step 2 `safeRecoveryStep(finalize)` following the decision table: retire an entry when `listOutgoing` shows its intended final state; protected entries are retained and never retired by recovery; a success entry with `receiptPersistence` `pending` runs a Receipt_Probe (`getDeliveryReceipts` error or a stored hop receipt from the next hop means treat as protected for this pass); an unprotected entry with `unsettledPasses >= 3` and no protected entry anywhere triggers `guardedRecoverInFlight(storage, ledger, clock, log, () => isActive())` then `listOutgoing`, and is retired only if the row is `pending` or in the intended final state; errors retain every entry, log the error kind and send nothing
-    - Each further failed pass of a protected entry beyond `Max_Settlement_Passes` (3) logs at error level only
+  - [x] 10.4 **[USES listOutgoing]** Add Safe_Recovery step and deferred recovery to `sender-loop.ts`
+    - Pass step 2 `safeRecoveryStep(finalize)` following the decision table: retire an entry when `listOutgoing` shows its intended final state; protected entries are retained and never retired by recovery; a success entry with `receiptPersistence` `pending` runs a Receipt_Probe (`getDeliveryReceipts` error or a stored hop receipt from the next hop means treat as protected for this pass); an unprotected entry with `unsettledPasses >= 3` and no protected entry anywhere triggers `guardedRecoverInFlight(storage, ledger, clock, log, () => isActive())` then `listOutgoing` in that same pass (the creating pass counts as pass 1, so `unsettledPasses` reaches 3 at the Settlement retry of pass 3 and recovery is first attempted in pass 3, after the retry and before `listPendingOutgoing`), and is retired only if the row is `pending` or in the intended final state; errors retain every entry, log the error kind and send nothing
+    - Error-level logging of failed settlement passes is not gated by `Max_Settlement_Passes`: every failed pass is logged from the first failed pass for protected and unprotected entries alike (implemented in the task 10.1 accounting). `MAX_SETTLEMENT_PASSES` (3) is only the recovery-eligibility threshold. A protected entry is retried on every pass without an upper bound and is never recovered, retired or resent
     - Step 2b: while `recoveryDeferred` is set and no unsettled entry exists, call `guardedRecoverInFlight(storage, ledger, clock, log, () => isActive())` (between operations, so the predicate means "no OTHER Sender_Operation is active"); success clears the flag and step 3 sends the rows that became `pending` in the same pass; `ran: false` (any reason, including `sender_active`) keeps the flag, logs the reason and sends no `in_flight` row
     - `markRecoveryDeferred` sets the flag; any successful guarded recovery clears it
     - Depends on: 10.1, 9.2
     - Design: section 7 "Safe_Recovery (corrected)", decision table rows 1 to 9 and 11
     - _Requirements: 5.19, 12.7, 12.8, 12.9, 12.10, 12.11, 12.13, 12.14, 12.15, 12.16, 12.17, 12.18, 12.19, 15.11, 16.7_
 
-  - [ ] 10.5 Write protected-entry and Safe_Recovery tests
+  - [x] 10.5 Write protected-entry and Safe_Recovery tests
     - File: `src/__tests__/sender-recovery.test.ts`
-    - Protected entry (receipt persisted, `appendForwardingHistory` or `updateOutgoingState` failing for more than 3 passes): `recoverInFlight` call count 0, entry never retired, zero transport requests for that `messageId`, each further failed pass logged at error level, row `done` on the first pass in which writes succeed
-    - Unprotected entry (receipt write failing, clean probe) reaching 3 passes: no send while unsettled, `recoverInFlight` only when no operation is active and no protected entry exists, entry retired only after `recoverInFlight` and `listOutgoing` show the row `pending`, then the Bundle is resent and the receiver reports `duplicate: true` with one message row
+    - Protected entry (receipt persisted, `appendForwardingHistory` or `updateOutgoingState` failing for more than 3 failing passes, the creating pass counting as the first): `recoverInFlight` call count 0, entry never retired, zero transport requests for that `messageId`, EVERY failed pass logged at error level from the first failed pass with `unsettledPasses` 1, 2, 3, 4, ... and `protected` true, row `done` on the first pass in which writes succeed
+    - Unprotected entry (receipt write failing, clean probe) whose `unsettledPasses` reaches 3 (creating pass = 1): every failed pass logged at error level (`protected` false) from pass 1; `recoverInFlight` not called in pass 1 or 2 and first attempted in pass 3, after the Settlement retry and before `listPendingOutgoing`; no send while unsettled, `recoverInFlight` only when no operation is active and no protected entry exists, entry retired only after `recoverInFlight` and `listOutgoing` show the row `pending`, then the Bundle is resent and the receiver reports `duplicate: true` with one message row
     - Permanent-failure entry whose `updateOutgoingState` keeps failing: recovery resets the row to `pending`, the Bundle is resent, receiver stays at one row
     - One protected plus one unprotected entry stuck: `recoverInFlight` not called until the protected entry settles
     - Receipt_Probe: probe error or a stored hop receipt from the next hop retains the entry and blocks `recoverInFlight`; an `appendDeliveryReceipt` that failed although the write took effect becomes `completed` on the next retry
@@ -514,8 +514,8 @@ Package commands used by checkpoints (real script names from the repository):
     - File: `src/__tests__/two-agent-reliability.test.ts`
     - Receiver stored a Bundle but `appendDeliveryReceipt` failed once: first response 500 `storage_error`; the sender retries; second response 200 `duplicate: true` with a valid Hop_Receipt; one message row on B
     - Sender-side `appendForwardingHistory` and final `updateOutgoingState` failing once: row reaches `done` without a second HTTP send
-    - Unprotected stuck entry reaching 3 passes: no send while unsettled, recovery only when idle, resend afterward, B reports `duplicate: true` and keeps one row
-    - Protected entry stuck for more than 3 passes: `recoverInFlight` never called, B receives no second request, row reaches `done` once writes succeed
+    - Unprotected stuck entry whose `unsettledPasses` reaches 3 (creating pass = 1, recovery in pass 3): no send while unsettled, recovery only when idle, resend afterward, B reports `duplicate: true` and keeps one row
+    - Protected entry stuck for more than 3 failing passes (every failed pass logged at error level from the first): `recoverInFlight` never called, B receives no second request, row reaches `done` once writes succeed
     - Depends on: 15.1
     - _Requirements: 10.10, 10.11, 10.18, 10.25, 10.26, 10.27_
 
