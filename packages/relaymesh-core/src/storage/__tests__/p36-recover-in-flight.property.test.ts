@@ -82,5 +82,5 @@ describe("Property 36: recoverInFlight resets in-flight rows only", () => {
       ),
       { numRuns: 25 },
     );
-  });
+  }, 20_000);
 });

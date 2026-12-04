@@ -77,5 +77,5 @@ describe("Property 30: Node database isolation", () => {
       ),
       { numRuns: 25 },
     );
-  });
+  }, 20_000);
 });

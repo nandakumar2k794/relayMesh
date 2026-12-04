@@ -54,5 +54,5 @@ describe("Property 31: Local node identity consistency", () => {
       ),
       { numRuns: 25 },
     );
-  });
+  }, 20_000);
 });

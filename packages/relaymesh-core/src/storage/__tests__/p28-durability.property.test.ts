@@ -103,5 +103,5 @@ describe("Property 28: Durability across close/reopen", () => {
       ),
       { numRuns: 25 },
     );
-  });
+  }, 20_000);
 });

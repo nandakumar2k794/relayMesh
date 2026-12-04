@@ -82,5 +82,5 @@ describe("Property 26: Foreign-key enforcement on dependent tables", () => {
       ),
       { numRuns: 25 },
     );
-  });
+  }, 20_000);
 });

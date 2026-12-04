@@ -548,7 +548,7 @@ Package commands used by checkpoints (real script names from the repository):
   - Acceptance: every command in the README matches real script names and flags in `nodes/relay-agent/package.json` and `config.ts`
   - _Requirements: 11.5, 8.4, 1.8_
 
-- [ ] 17. Final checkpoint - Ensure all tests pass
+- [x] 17. Final checkpoint - Ensure all tests pass
   - Run `pnpm --filter @relaymesh/core build` first, then `pnpm typecheck`, `pnpm test` and `pnpm build` from the repository root
   - Confirm `packages/relaymesh-core` changes are limited to tasks 1.1 to 1.4 and that `nodes/relay-agent/package.json` adds only `fastify` and `tsx`
   - Ensure all tests pass, ask the user if questions arise.

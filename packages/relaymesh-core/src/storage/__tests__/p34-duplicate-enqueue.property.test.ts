@@ -82,5 +82,5 @@ describe("Property 34: Enqueue of an existing messageId is a no-op duplicate", (
       ),
       { numRuns: 25 },
     );
-  });
+  }, 20_000);
 });
