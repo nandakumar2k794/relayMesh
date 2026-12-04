@@ -210,6 +210,161 @@ describe("reconstructProtectedEntries", () => {
     expect(ledger.entries()).toEqual([]);
   });
 
+  it("uses the first usable receipt when several valid hop receipts are returned", () => {
+    const b = row("in_flight");
+    const first = makeReceipt({ messageId: b.messageId, issuingNodeId: PEER_B, receiptTime: 10 });
+    const second = makeReceipt({ messageId: b.messageId, issuingNodeId: PEER_B, receiptTime: 20 });
+    fs.override("getDeliveryReceipts", { calls: [1], result: { ok: true, value: [first, second] } });
+
+    expect(run()).toEqual({ ok: true, value: { protectedCreated: 1, protectedTotal: 1, unprotectedInFlight: 0 } });
+    expect(ledger.get(b.messageId)?.outcome).toEqual({ kind: "success", receipt: first, nextHopNodeId: PEER_B });
+    expect(logger.at("warn")).toEqual([]);
+  });
+
+  it("selects the valid receipt from the next hop when real storage holds another node's hop receipt too", () => {
+    const b = row("in_flight");
+    store(makeReceipt({ messageId: b.messageId, issuingNodeId: PEER_C }));
+    const good = makeReceipt({ messageId: b.messageId, issuingNodeId: PEER_B, receiptTime: 7 });
+    store(good);
+
+    expect(run()).toEqual({ ok: true, value: { protectedCreated: 1, protectedTotal: 1, unprotectedInFlight: 0 } });
+    expect(ledger.get(b.messageId)?.outcome).toMatchObject({ kind: "success", receipt: good });
+  });
+
+  it("gives the same result regardless of row order and mixes several in_flight rows", () => {
+    const build = (protectedFirst: boolean): string[] => {
+      const protectedIds: string[] = [];
+      const makeProtected = (): void => {
+        const b = row("in_flight");
+        store(makeReceipt({ messageId: b.messageId, issuingNodeId: PEER_B }));
+        protectedIds.push(b.messageId);
+      };
+      if (protectedFirst) {
+        makeProtected();
+        makeProtected();
+      }
+      row("in_flight");
+      row("in_flight", PEER_C);
+      if (!protectedFirst) {
+        makeProtected();
+        makeProtected();
+      }
+      return protectedIds;
+    };
+
+    for (const protectedFirst of [true, false]) {
+      ledger = new OutcomeLedger();
+      const expected = build(protectedFirst);
+      const r = run();
+      expect(r).toEqual({ ok: true, value: { protectedCreated: 2, protectedTotal: 2, unprotectedInFlight: 2 } });
+      expect(ledger.entries().map((e) => e.messageId).sort()).toEqual([...expected].sort());
+      // Reset the rows so the second variant starts clean.
+      for (const queued of snapshotRows()) real.updateOutgoingState(queued.messageId, { state: "done" });
+    }
+  });
+
+  it("counts an already protected entry and still reconstructs a new one in the same scan", () => {
+    const old = row("in_flight");
+    const oldReceipt = makeReceipt({ messageId: old.messageId, issuingNodeId: PEER_B });
+    ledger.create({
+      messageId: old.messageId,
+      outcome: { kind: "success", receipt: oldReceipt, nextHopNodeId: PEER_B },
+      ops: { receiptPersistence: "completed", historyPersistence: "pending", stateUpdate: "pending" },
+    });
+    const fresh = row("in_flight");
+    store(makeReceipt({ messageId: fresh.messageId, issuingNodeId: PEER_B }));
+
+    expect(run()).toEqual({ ok: true, value: { protectedCreated: 1, protectedTotal: 2, unprotectedInFlight: 0 } });
+    expect(fs.callCount("getDeliveryReceipts")).toBe(1);
+  });
+
+  describe("after a process restart (same SQLite file, fresh empty ledger)", () => {
+    function reopen(): void {
+      real.close();
+      const opened = openStorage({ path: dir.file("node.db"), localNodeId: LOCAL });
+      if (!opened.ok) throw new Error(`reopen failed: ${opened.error.kind}`);
+      real = opened.value;
+      fs = createFailingStorage(real);
+      ledger = new OutcomeLedger();
+      logger = createRecordingLogger();
+    }
+
+    it("reconstructs a protected entry for a receipt persisted before the crash, with history and state unwritten", () => {
+      const b = row("in_flight");
+      const receipt = makeReceipt({ messageId: b.messageId, issuingNodeId: PEER_B, receiptTime: 99 });
+      store(receipt);
+      const unprotected = row("in_flight");
+
+      reopen();
+
+      expect(ledger.entries()).toEqual([]);
+      expect(run()).toEqual({ ok: true, value: { protectedCreated: 1, protectedTotal: 1, unprotectedInFlight: 1 } });
+      expect(ledger.get(b.messageId)?.ops).toEqual({
+        receiptPersistence: "completed",
+        historyPersistence: "pending",
+        stateUpdate: "pending",
+      });
+      expect(ledger.get(b.messageId)?.outcome).toEqual({ kind: "success", receipt, nextHopNodeId: PEER_B });
+      expect(ledger.has(unprotected.messageId)).toBe(false);
+      // Rows and receipt are exactly as persisted; the scan wrote nothing.
+      expect(snapshotRows().map((r) => [r.messageId, r.state])).toEqual([
+        [b.messageId, "in_flight"],
+        [unprotected.messageId, "in_flight"],
+      ]);
+      expect(real.getDeliveryReceipts(b.messageId)).toEqual({ ok: true, value: [receipt] });
+      expect(real.getForwardingHistory(b.messageId)).toEqual({ ok: true, value: [] });
+    });
+
+    it("reconstructs after the history row was written before the crash and settlement then completes without a resend", () => {
+      const b = row("in_flight");
+      store(makeReceipt({ messageId: b.messageId, issuingNodeId: PEER_B }));
+      const h = real.appendForwardingHistory({ messageId: b.messageId, forwardedToNodeId: PEER_B, forwardTime: 5 });
+      expect(h.ok).toBe(true);
+
+      reopen();
+
+      expect(run()).toEqual({ ok: true, value: { protectedCreated: 1, protectedTotal: 1, unprotectedInFlight: 0 } });
+      expect(ledger.isProtected(b.messageId)).toBe(true);
+
+      // Settlement retried against the reopened database: ledger progress, then the final state update.
+      ledger.markOpCompleted(b.messageId, "historyPersistence");
+      expect(real.updateOutgoingState(b.messageId, { state: "done" }).ok).toBe(true);
+      ledger.markOpCompleted(b.messageId, "stateUpdate");
+
+      expect(ledger.isProtected(b.messageId)).toBe(false);
+      expect(run()).toEqual({ ok: true, value: { protectedCreated: 0, protectedTotal: 0, unprotectedInFlight: 0 } });
+      expect(fs.callCount("recoverInFlight")).toBe(0);
+    });
+
+    it("a protected entry survives a failed settlement attempt and a rescan keeps its progress", () => {
+      const b = row("in_flight");
+      store(makeReceipt({ messageId: b.messageId, issuingNodeId: PEER_B }));
+      reopen();
+      run();
+
+      ledger.markOpCompleted(b.messageId, "historyPersistence");
+      fs.fail("updateOutgoingState", { always: true });
+      expect(fs.storage.updateOutgoingState(b.messageId, { state: "done" }).ok).toBe(false);
+
+      expect(run()).toEqual({ ok: true, value: { protectedCreated: 0, protectedTotal: 1, unprotectedInFlight: 0 } });
+      expect(ledger.get(b.messageId)?.ops).toEqual({
+        receiptPersistence: "completed",
+        historyPersistence: "completed",
+        stateUpdate: "pending",
+      });
+      expect(snapshotRows()[0]?.state).toBe("in_flight");
+    });
+
+    it("finds no protected entry when the receipt was not yet persisted before the crash", () => {
+      const b = row("in_flight");
+      reopen();
+
+      expect(run()).toEqual({ ok: true, value: { protectedCreated: 0, protectedTotal: 0, unprotectedInFlight: 1 } });
+      expect(ledger.has(b.messageId)).toBe(false);
+      expect(logger.at("warn")).toEqual([]);
+    });
+  });
+
   it("scans once, writes nothing and never calls recoverInFlight", () => {
     const a = row("in_flight");
     store(makeReceipt({ messageId: a.messageId, issuingNodeId: PEER_B }));

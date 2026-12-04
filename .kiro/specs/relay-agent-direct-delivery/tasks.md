@@ -303,7 +303,7 @@ Package commands used by checkpoints (real script names from the repository):
     - Acceptance: a repository-wide search finds exactly one call site of `recoverInFlight` in `src/` (asserted by test 9.4); with `isSenderActive` returning true, no storage method is called and the result reason is `sender_active` (asserted by test 9.4)
     - _Requirements: 12.11, 16.5, 16.6, 16.11_
 
-  - [ ] 9.3 **[USES listOutgoing]** Write reconstruction tests
+  - [x] 9.3 **[USES listOutgoing]** Write reconstruction tests
     - File: `src/__tests__/recovery-reconstruct.test.ts`
     - Valid hop receipt from the row's `nextHopNodeId` creates a protected entry with the specified operation statuses
     - Each unusable receipt kind (none, wrong issuer, `destination` type, wrong `messageId`, failing `validateDeliveryReceipt`) yields an unprotected row and a warn log with `messageId` only
