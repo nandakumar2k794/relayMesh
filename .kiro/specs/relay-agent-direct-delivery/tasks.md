@@ -172,7 +172,7 @@ Package commands used by checkpoints (real script names from the repository):
     - Design: section 3
     - _Requirements: 2.1, 2.2, 2.4, 2.5_
 
-  - [ ] 5.2 Implement `receive-pipeline.ts`
+  - [x] 5.2 Implement `receive-pipeline.ts`
     - `handleIncomingBundle(storage, localNodeId, now, body)` with the fixed order: schema, destination, `getBundle`, then for a new `messageId` only `kind`, expiry, hop limit; no write before all checks pass
     - Equality is `printBundle` string equality; identical stored Bundle takes the duplicate path (skips kind, expiry, hop limit); different content is 409 `message_id_conflict` with no write and no receipt; ACK reusing a stored id is a conflict
     - `enqueueIncoming` `{ duplicate: true }` after a new-id lookup: re-read with `getBundle` and re-run only the equality and conflict branch; absent Bundle or error is a 500

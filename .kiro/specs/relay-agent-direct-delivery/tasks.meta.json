@@ -160,6 +160,18 @@
         "chatSessionId": "sess_42aa94fd-6028-4719-bd5c-fbcdf7d49d83",
         "timestamp": 1796384206847
       }
+    ],
+    "5.2 Implement `receive-pipeline.ts`": [
+      {
+        "executionId": "cff6e2be-3bbb-46d3-a82a-5e1f28110e5c",
+        "chatSessionId": "sess_42aa94fd-6028-4719-bd5c-fbcdf7d49d83",
+        "timestamp": 1796384381081
+      },
+      {
+        "executionId": "cff6e2be-3bbb-46d3-a82a-5e1f28110e5c",
+        "chatSessionId": "sess_42aa94fd-6028-4719-bd5c-fbcdf7d49d83",
+        "timestamp": 1796384541004
+      }
     ]
   }
 }
