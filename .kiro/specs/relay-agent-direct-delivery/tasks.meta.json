@@ -227,6 +227,18 @@
         "chatSessionId": "sess_42aa94fd-6028-4719-bd5c-fbcdf7d49d83",
         "timestamp": 1796385772176
       }
+    ],
+    "5.5 Write receive-pipeline tests (real temp-file SQLite)": [
+      {
+        "executionId": "8cbcd570-28b5-4bac-9297-c1bce46976fe",
+        "chatSessionId": "sess_42aa94fd-6028-4719-bd5c-fbcdf7d49d83",
+        "timestamp": 1796385872094
+      },
+      {
+        "executionId": "8cbcd570-28b5-4bac-9297-c1bce46976fe",
+        "chatSessionId": "sess_42aa94fd-6028-4719-bd5c-fbcdf7d49d83",
+        "timestamp": 1796385974161
+      }
     ]
   }
 }

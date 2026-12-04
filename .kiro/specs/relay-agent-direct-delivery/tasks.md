@@ -198,7 +198,7 @@ Package commands used by checkpoints (real script names from the repository):
     - Depends on: 5.1
     - _Requirements: 2.1, 2.4, 2.5_
 
-  - [ ] 5.5 Write receive-pipeline tests (real temp-file SQLite)
+  - [x] 5.5 Write receive-pipeline tests (real temp-file SQLite)
     - File: `src/__tests__/receive-pipeline.test.ts`
     - Each rejection: `invalid_bundle` (400), `not_destination` (422, no `messages` row, no incoming row, no receipt), new-id `ACK` (`unsupported_kind`), `expired` (410), `hop_limit_exceeded` (422), `message_id_conflict` (409) for different `payload`, `hopCount`, `priority` and `kind` `ACK`, with stored Bundle, incoming rows and receipts unchanged
     - Duplicate: identical resend returns 200, `duplicate: true`, the same stored receipt; after `expiresAt` passes (manual clock) still 200; a Bundle with `hopCount == hopLimit` stored directly through `enqueueIncoming` returns 200 duplicate while the same Bundle with a new `messageId` is `hop_limit_exceeded`

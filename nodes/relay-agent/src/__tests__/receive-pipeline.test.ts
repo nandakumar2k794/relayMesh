@@ -191,6 +191,8 @@ describe("handleIncomingBundle: duplicates and conflicts", () => {
     expectRejected(receive(ack), 409, "message_id_conflict", false);
     expect(receipts(bundle.messageId)).toHaveLength(1);
     expect(fs.callCount("appendDeliveryReceipt")).toBe(1);
+    expect(stored(bundle.messageId)).toEqual(bundle);
+    expect(incomingRows()).toBe(1);
   });
 
   it("issues no receipt on a conflict even when none is stored", () => {
@@ -293,6 +295,8 @@ describe("handleIncomingBundle: hop receipt reuse and recovery", () => {
     expectRejected(receive(bundle), 500, "storage_error", true);
     expect(fs.callCount("appendDeliveryReceipt")).toBe(1);
     expect(receipts(bundle.messageId)).toHaveLength(1);
+    expect(stored(bundle.messageId)).toEqual(bundle);
+    expect(incomingRows()).toBe(1);
   });
 
   it("returns a retryable 500 and no receipt when appendDeliveryReceipt fails, then recovers on retry", () => {
